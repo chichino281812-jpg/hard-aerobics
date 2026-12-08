@@ -452,6 +452,26 @@ table.meals td.t small { display: block; font-weight: 400; color: var(--muted); 
 .foot .foot-lead { font-size: 14.5px; color: var(--ink); }
 
 /* rest timer */
+/* a finished GPS run: summary in the session and the full detail in a sheet */
+.rres { display: flex; flex-direction: column; gap: 12px; border-radius: 22px; padding: 18px; background: var(--slab); color: var(--on-slab); }
+.rres[hidden] { display: none; }
+.rres-h { font-size: 13.5px; opacity: 0.7; }
+.rres-g { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 12px; }
+.rres-g div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rres-g b { font-family: var(--font-wide); font-stretch: 112%; font-weight: 500; font-size: 30px; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rres-g div:first-child b { color: var(--run); }
+.rres-g span { font-size: 12.5px; opacity: 0.66; }
+.rres .btn-s { align-self: stretch; min-height: 52px; border-radius: 999px; font-size: 16px; font-weight: 600; background: var(--on-slab); color: var(--slab); box-shadow: none; }
+.rsheet { position: fixed; inset: 0; z-index: 80; background: var(--bg); color: var(--ink); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 20px calc(40px + env(safe-area-inset-bottom, 0px)); }
+.rsheet-in { max-width: 640px; margin: 0 auto; }
+.rsheet-top { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: calc(10px + env(safe-area-inset-top, 0px)) 0 10px; }
+.rs-back { font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); background: none; border: 0; padding: 8px 0; min-height: 44px; cursor: pointer; }
+.rsheet h2 { font-family: var(--font-wide); font-stretch: 125%; font-weight: 600; font-size: 30px; line-height: 1.02; letter-spacing: -0.04em; margin: 4px 0 6px; }
+.rs-sub { font-size: 14.5px; color: var(--muted); margin: 0 0 20px; }
+.rs-wait { font-size: 14px; color: var(--muted); padding: 30px 0; }
+body.sheet-open { overflow: hidden; }
+.free-log li .linkbtn { font-size: 14px; min-height: 28px; }
+.free-log li .fl-main { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
 /* gym clock: how long a whole workout takes */
 .gc { display: flex; flex-direction: column; gap: 12px; border-radius: 22px; padding: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .gc[hidden], .gcpill[hidden], .rt-prog[hidden] { display: none; }
@@ -687,7 +707,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
       <h3>Carreras</h3>
       <p id="rsum"></p>
       <div class="tablewrap wbox">
-        <table class="data"><thead><tr><th>Fecha</th><th>Sesión</th><th>Tiempo</th><th>Distancia</th><th>Ritmo</th><th>Esfuerzo</th></tr></thead><tbody id="rrows"></tbody></table>
+        <table class="data"><thead><tr><th>Fecha</th><th>Sesión</th><th>Tiempo</th><th>Distancia</th><th>Ritmo</th><th>Esfuerzo</th><th>Ruta</th></tr></thead><tbody id="rrows"></tbody></table>
       </div>
     </div>
   </section>
@@ -894,6 +914,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   <button type="button" id="tstop">Cerrar</button>
 </div>
 
+<script src="js/ruta.js"></script>
 <script src="js/supabase.js"></script>
 <script src="js/cuenta.js"></script>
 <script>
@@ -1472,7 +1493,14 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     lg.textContent = "";
     state.libres.slice(0, 8).forEach(function (r) {
       var li = el("li");
-      li.appendChild(el("b", "", freeLine(r)));
+      if (r.tipo === "carrera" && r.gps) {
+        var mn = el("div", "fl-main");
+        mn.appendChild(el("b", "", freeLine(r)));
+        mn.appendChild(plainBtn("linkbtn", "Ver ruta y métricas", function () {
+          openRunDetail("Carrera libre", fdate(r.fecha, true), { t: r.seg || 0, d: r.m || Math.round((r.km || 0) * 1000), splits: (r.sp || []).filter(function (x) { return x > 0; }), rest: r.rest || 0, est: r.est || 0, trk: null }, "libre-" + r.id);
+        }));
+        li.appendChild(mn);
+      } else li.appendChild(el("b", "", freeLine(r)));
       li.appendChild(el("span", "", fdate(r.fecha)));
       lg.appendChild(li);
     });
@@ -2109,6 +2137,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     top.appendChild(doodle(day.type === "run" ? "run" : "gym"));
     top.appendChild(doneControl(false));
     sessionEl.appendChild(top);
+    if (day.type === "run") { var rres = el("div", "rres"); rres.hidden = true; sessionEl.appendChild(rres); }
     if (day.type === "lift") sessionEl.appendChild(gcBox(s.id, day.name, function () { setDone(s.id, true); }, function () { return state.done[s.id] ? state.dur[s.id] || -1 : 0; }));
 
     var warm = el("details", "warm");
@@ -3025,10 +3054,75 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     b.addEventListener("click", function () { saveRun(s, box); });
     return box;
   }
+  function runData(r) {   // the numbers saved with a run, in the shape the route detail reads
+    return { t: r.seg || Math.round((r.min || 0) * 60), d: r.m || Math.round((r.km || 0) * 1000), splits: (r.sp || []).filter(function (x) { return x > 0; }), rest: r.rest || 0, est: r.est || 0, trk: null };
+  }
+  function paintRunRes(box, rec, s) {
+    if (!box) return;
+    box.textContent = "";
+    box.hidden = !(rec && rec.gps);
+    if (box.hidden) return;
+    var R = runData(rec);
+    box.appendChild(el("span", "rres-h", "Tu carrera con GPS"));
+    var g = el("div", "rres-g");
+    [[(R.d / 1000).toFixed(2), "kilómetros"], [mmss(R.t), "tiempo"], [R.d > 60 ? mmss(R.t / R.d * 1000) : "–:––", "ritmo medio /km"], [rec.up != null ? "+" + rec.up + " m" : rec.best ? mmss(rec.best) : "—", rec.up != null ? "subida" : "mejor km"]].forEach(function (x) {
+      var c = el("div");
+      c.appendChild(el("b", "", x[0]));
+      c.appendChild(el("span", "", x[1]));
+      g.appendChild(c);
+    });
+    box.appendChild(g);
+    box.appendChild(plainBtn("btn-s", "Ver ruta y métricas", function () { openRunDetail(s.t.name, WD[s.i] + " " + fdate(s.fecha, true), R, s.id); }));
+  }
+  /* the full detail of a GPS run: map, numbers, height and pace per km, over the app */
+  function openRunDetail(title, sub, R, rid) {
+    if (!window.haRuta) return;
+    var sh = el("div", "rsheet"), inn = el("div", "rsheet-in"), top = el("div", "rsheet-top"), body = el("div");
+    sh.setAttribute("role", "dialog");
+    sh.setAttribute("aria-modal", "true");
+    sh.setAttribute("aria-label", title);
+    var prevFocus = document.activeElement;
+    function close() {
+      document.removeEventListener("keydown", onKey);
+      if (sh.parentNode) sh.parentNode.removeChild(sh);
+      document.body.classList.remove("sheet-open");
+      if (prevFocus && prevFocus.focus) try { prevFocus.focus(); } catch (e) {}
+    }
+    function onKey(e) { if (e.key === "Escape") close(); }
+    var bk = plainBtn("rs-back", "‹ Volver", close);
+    top.appendChild(bk);
+    inn.appendChild(top);
+    inn.appendChild(el("h2", "", title));
+    inn.appendChild(el("p", "rs-sub", sub));
+    inn.appendChild(body);
+    sh.appendChild(inn);
+    document.body.appendChild(sh);
+    document.body.classList.add("sheet-open");
+    document.addEventListener("keydown", onKey);
+    bk.focus();
+    var data = Object.assign({}, R);
+    if (!rid || !ctx.ready) { window.haRuta.render(body, data); return; }
+    body.appendChild(el("p", "rs-wait", "Cargando la ruta…"));
+    Promise.resolve(ctx.db.doc(ctx.base + "/rutas/" + rid).get()).then(function (d) {
+      if (!sh.parentNode) return;
+      var v = d && d.exists ? d.data() : null;
+      if (v && Array.isArray(v.trk)) {
+        data.trk = v.trk;
+        if (!data.splits.length && Array.isArray(v.splits)) data.splits = v.splits;
+        if (!data.rest && v.rest) data.rest = v.rest;
+      }
+      window.haRuta.render(body, data);
+    }, function () {
+      if (!sh.parentNode) return;
+      window.haRuta.render(body, data);
+      body.insertBefore(el("p", "rs-wait", "No se pudo cargar el mapa. Revisa tu señal y vuelve a abrirlo."), body.firstChild);
+    });
+  }
   function refreshRun(s) {
     var box = sessionEl.querySelector(".runlog");
     if (!box) return;
     var rec = state.runs[s.id];
+    paintRunRes(sessionEl.querySelector(".rres"), rec, s);
     if (!box.dataset.dirty && !box.contains(document.activeElement) && !box.dataset.saving) {
       box.querySelectorAll("input").forEach(function (i) {
         var v = rec ? rec[i.dataset.k] : null;
@@ -3045,7 +3139,10 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     var v = runVals(box);
     if (!(v.min > 0) || !(v.km > 0)) { setStatus(box, "Anota el tiempo y la distancia.", "bad"); return; }
     if (v.esf != null && !(v.esf >= 1 && v.esf <= 10)) { setStatus(box, "El esfuerzo va del 1 al 10.", "bad"); return; }
-    var doc = { ses: s.id, fecha: s.fecha, min: Math.round(v.min * 10) / 10, km: Math.round(v.km * 100) / 100 };
+    var old = state.runs[s.id] && state.runs[s.id].raw ? state.runs[s.id].raw : {};
+    var doc = Object.assign({}, old, { ses: s.id, fecha: s.fecha, min: Math.round(v.min * 10) / 10, km: Math.round(v.km * 100) / 100 });
+    delete doc.esf;
+    if (old.gps && (old.min !== doc.min || old.km !== doc.km)) { delete doc.seg; delete doc.m; delete doc.gps; }   // edited by hand: the hand-typed numbers win
     if (v.esf != null) doc.esf = Math.round(v.esf);
     if (rt.ses === s.id && rt.done && rt.laps.length) doc.v400 = rt.laps.slice();
     else if (state.runs[s.id] && state.runs[s.id].v400) doc.v400 = state.runs[s.id].v400;
@@ -3058,7 +3155,9 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     Promise.resolve(p).then(function () {
       delete box.dataset.dirty;
       delete box.dataset.saving;
-      state.runs[s.id] = { ses: s.id, fecha: s.fecha, min: doc.min, km: doc.km, esf: doc.esf != null ? doc.esf : null, v400: doc.v400 || null };
+      var o = state.runs[s.id] || {};
+      state.runs[s.id] = { ses: s.id, fecha: s.fecha, min: doc.min, km: doc.km, esf: doc.esf != null ? doc.esf : null, v400: doc.v400 || null,
+        raw: doc, gps: doc.gps === true, seg: num(doc.seg), m: num(doc.m), sp: o.sp || [], rest: o.rest || 0, est: o.est || 0, up: doc.up == null ? null : num(doc.up), best: num(doc.best) };
       setStatus(box, "Guardado ✓", "ok");
       renderData();
     }, function () {
@@ -3076,6 +3175,12 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
       km += r.km;
       var tr = el("tr");
       [fdate(r.fecha), BY[r.ses].t.name, (Math.round(r.min * 10) / 10) + " min", (Math.round(r.km * 100) / 100) + " km", pace(r.min, r.km), r.esf != null ? r.esf + " de 10" : "—"].forEach(function (c) { tr.appendChild(el("td", "", c)); });
+      var td = el("td");
+      if (r.gps) {
+        var s = BY[r.ses];
+        td.appendChild(plainBtn("linkbtn", "Ver", function () { openRunDetail(s.t.name, WD[s.i] + " " + fdate(s.fecha, true), runData(r), r.ses); }));
+      } else td.textContent = "—";
+      tr.appendChild(td);
       tb.appendChild(tr);
     });
     $("rsum").textContent = rows.length ? "Llevas " + rows.length + (rows.length === 1 ? " carrera registrada" : " carreras registradas") + " y " + fmt1(km) + " km." : "";
@@ -3484,7 +3589,8 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
             var v = d.data() || {};
             return { id: d.id, tipo: String(v.tipo || ""), fecha: String(v.fecha || ""), ts: num(v.ts) || 0, seg: num(v.seg), km: num(v.km), esf: num(v.esf),
               reps: num(v.reps), dist: num(v.dist), laps: Array.isArray(v.laps) ? v.laps.map(num).filter(function (x) { return x > 0; }) : [],
-              foco: typeof v.foco === "string" ? v.foco.slice(0, 40) : "", hechos: num(v.hechos), total: num(v.total) };
+              foco: typeof v.foco === "string" ? v.foco.slice(0, 40) : "", hechos: num(v.hechos), total: num(v.total),
+              gps: v.gps === true, m: num(v.m), sp: Array.isArray(v.sp) ? v.sp.map(num) : [], rest: num(v.rest), est: num(v.est), up: v.up == null ? null : num(v.up) };
           }).filter(function (r) { return isISO(r.fecha); }).sort(function (a, b) { return b.ts - a.ts; });
         });
         sub("perfil", function (docs) {
@@ -3504,7 +3610,8 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
           docs.forEach(function (d) {
             var v = d.data() || {};
             if (!BY[d.id] || !(num(v.min) > 0) || !(num(v.km) > 0)) return;
-            runs[d.id] = { ses: d.id, fecha: BY[d.id].fecha, min: num(v.min), km: num(v.km), esf: v.esf == null ? null : num(v.esf), v400: Array.isArray(v.v400) ? v.v400.map(num).filter(function (x) { return x > 0; }) : null };
+            runs[d.id] = { ses: d.id, fecha: BY[d.id].fecha, min: num(v.min), km: num(v.km), esf: v.esf == null ? null : num(v.esf), v400: Array.isArray(v.v400) ? v.v400.map(num).filter(function (x) { return x > 0; }) : null,
+              raw: v, gps: v.gps === true, seg: num(v.seg), m: num(v.m), sp: Array.isArray(v.sp) ? v.sp.map(num) : [], rest: num(v.rest), est: num(v.est), up: v.up == null ? null : num(v.up), best: num(v.best) };
           });
           state.runs = runs;
         });

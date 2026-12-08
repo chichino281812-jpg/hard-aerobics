@@ -215,15 +215,10 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
       <span class="lbl" id="sname"></span>
       <div class="v" id="sdist"></div>
       <p class="note" id="spct" hidden></p>
-      <div class="trio">
-        <div><b id="stime"></b><span>tiempo</span></div>
-        <div><b id="space"></b><span>ritmo /km</span></div>
-        <div><b id="smin"></b><span>min para el plan</span></div>
-      </div>
-      <p class="note" id="sest"></p>
     </div>
-    <div class="card">
-      <span class="lbl">Parciales</span>
+    <div id="sdetail"></div>
+    <div class="card" id="sextra">
+      <span class="lbl" id="sextral">Rectas y vueltas</span>
       <ol class="list" id="ssplits"></ol>
     </div>
     <div class="card">
@@ -239,6 +234,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
   </section>
 </main>
 <script src="../js/supabase.js"></script>
+<script src="../js/ruta.js"></script>
 <script src="../js/cuenta.js" data-gate="off"></script>
 <script>
 (function () {
@@ -271,7 +267,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
   function paceStr(spk) { return spk > 0 && isFinite(spk) && spk < 1800 ? mmss(spk) : "–:––"; }
   function km(m) { return (m / 1000).toFixed(2); }
   function lsGet(k) { try { return JSON.parse(window.localStorage.getItem(k)); } catch (e) { return null; } }
-  function lsSet(k, v) { try { if (v == null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function lsSet(k, v) { try { if (v == null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 101).slice(1) + "-" + String(d.getDate() + 100).slice(1); }
   function fdate(f) { var p = f.split("-"), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); return WD[d.getDay()] + " " + d.getDate() + " " + MO[d.getMonth()]; }
   function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
@@ -432,8 +428,15 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
   }
 
   /* ---------- GPS ---------- */
-  var gps = { watch: null, state: "off", acc: null, fix: 0, last: null, dist: 0, est: 0, pts: [], splits: [], splitT: 0, rej: 0 };
-  function gpsReset() { gps.last = null; gps.dist = 0; gps.est = 0; gps.pts = []; gps.splits = []; gps.splitT = 0; gps.rej = 0; }
+  var gps = { watch: null, state: "off", acc: null, fix: 0, last: null, dist: 0, est: 0, pts: [], splits: [], splitT: 0, rej: 0, trk: [] };
+  function gpsReset() { gps.last = null; gps.dist = 0; gps.est = 0; gps.pts = []; gps.splits = []; gps.splitT = 0; gps.rej = 0; gps.trk = []; }
+  /* the route: one point every 10 m or 15 s, with the height when the phone gives a usable one */
+  function trkAdd(c, T, force) {
+    var last = gps.trk[gps.trk.length - 1];
+    if (!force && last && gps.dist - last[4] < 10 && T - last[2] < 15) return;
+    var alt = c.altitude != null && isFinite(c.altitude) && (c.altitudeAccuracy == null || c.altitudeAccuracy <= 30) ? Math.round(c.altitude * 10) / 10 : null;
+    gps.trk.push([Math.round(c.latitude * 1e5) / 1e5, Math.round(c.longitude * 1e5) / 1e5, Math.round(T), alt, Math.round(gps.dist)]);
+  }
   function hav(a, b) {
     var R = 6371000, r = Math.PI / 180, dla = (b.la - a.la) * r, dlo = (b.lo - a.lo) * r;
     var h = Math.sin(dla / 2) * Math.sin(dla / 2) + Math.cos(a.la * r) * Math.cos(b.la * r) * Math.sin(dlo / 2) * Math.sin(dlo / 2);
@@ -462,7 +465,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
     if (!st || st.done || isPaused()) return;
     if (!(c.accuracy <= 35)) return;
     var cur = { la: c.latitude, lo: c.longitude, ts: p.timestamp || Date.now(), acc: c.accuracy };
-    if (!gps.last) { gps.last = cur; gps.pts.push([total(), gps.dist]); return; }
+    if (!gps.last) { gps.last = cur; gps.pts.push([total(), gps.dist]); trkAdd(c, total(), !gps.trk.length); return; }
     var d = hav(gps.last, cur), dt = (cur.ts - gps.last.ts) / 1000;
     if (!(dt > 0)) return;
     var gap = dt > 12;                                   // page was in the background, or signal was lost
@@ -484,6 +487,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
     }
     gps.last = cur;
     gps.pts.push([T, gps.dist]);
+    trkAdd(c, T, gap);
   }
   function paceNow() {
     var n = gps.pts.length;
@@ -565,7 +569,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
     if (!st || st.done) { lsSet(KEY + ".run", null); return; }
     st.saved = Date.now();
     lsSet(KEY + ".run", { ses: st.ses, mode: st.mode, si: st.si, t: segPos(), paused: isPaused(), acc: st.acc, laps: st.laps, m0: st.m0, mPaused: st.mPaused, marks: st.marks,
-      gps: { dist: gps.dist, est: gps.est, splits: gps.splits, splitT: gps.splitT, last: gps.last }, ts: Date.now() });
+      gps: { dist: gps.dist, est: gps.est, splits: gps.splits, splitT: gps.splitT, last: gps.last, trk: gps.trk }, ts: Date.now() });
   }
   function begin(s, saved) {
     if (testClock) { testClock.stop(); testClock = null; }
@@ -576,7 +580,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
       st.mode = saved.mode === "track" ? "track" : "mix";
       st.si = Math.min(saved.si || 0, st.segs.length - 1); st.acc = saved.acc || 0; st.laps = saved.laps || []; st.m0 = saved.m0 || Date.now(); st.mPaused = saved.mPaused || 0; st.marks = saved.marks || [];
       var g = saved.gps || {};
-      gps.dist = g.dist || 0; gps.est = g.est || 0; gps.splits = g.splits || []; gps.splitT = g.splitT || 0; gps.last = g.last || null;
+      gps.dist = g.dist || 0; gps.est = g.est || 0; gps.splits = g.splits || []; gps.splitT = g.splitT || 0; gps.last = g.last || null; gps.trk = Array.isArray(g.trk) ? g.trk : [];
       var away = saved.paused ? 0 : Math.min(900, Math.max(0, (Date.now() - saved.ts) / 1000)), sg = seg();
       at = (saved.t || 0) + away;                         // the runner kept moving while the page was gone
       if (sg.manual) at = 0; else if (!sg.free && at > sg.dur - 0.5) at = Math.max(0, sg.dur - 0.5);
@@ -659,18 +663,31 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
     wakeOff();
     if (early || cut) keepOff();
     var s = BY[st.ses], T = Math.round(st.acc), ph = allPhases(st.segs);
-    var rec = { ses: s.id, name: s.name, big: s.big, f: today(), t: T, d: Math.round(gps.dist), est: Math.round(gps.est), splits: gps.splits.slice(), rest: Math.round(T - gps.splitT), laps: st.laps, fast: [], pct: pct };
+    var rec = { ses: s.id, name: s.name, big: s.big, f: today(), t: T, d: Math.round(gps.dist), est: Math.round(gps.est), splits: gps.splits.slice(), rest: Math.round(T - gps.splitT), laps: st.laps, fast: [], pct: pct, trk: gps.trk.slice() };
     st.marks.forEach(function (m, i) {
       var p = ph[m.g], nx = st.marks[i + 1];
       if (p && p.k === "fast" && !p.manual) rec.fast.push({ n: p.n, t: Math.round((nx ? nx.t : st.acc) - m.t), d: Math.round((nx ? nx.d : gps.dist) - m.d) });
     });
     var hist = lsGet(KEY + ".hist") || [];
     hist.unshift(rec);
-    lsSet(KEY + ".hist", hist.slice(0, 80));
+    hist.forEach(function (h, i) { if (i >= 8) delete h.trk; });   // routes are heavy: the phone keeps the last 8, the account keeps all
+    if (!lsSet(KEY + ".hist", hist.slice(0, 80))) { hist.forEach(function (h, i) { if (i >= 2) delete h.trk; }); lsSet(KEY + ".hist", hist.slice(0, 80)); }
     lsSet(KEY + ".run", null);
     summary(rec);
     saveAcct(rec);
   }
+  /* the numbers the plan shows without loading the route, and the route itself in its own record */
+  function runFields(rec, doc) {
+    var M = window.haRuta ? window.haRuta.metrics(rec) : {};
+    doc.seg = rec.t; doc.m = rec.d;
+    if (rec.splits && rec.splits.length) doc.sp = rec.splits.slice();
+    if (rec.rest > 0) doc.rest = rec.rest;
+    if (rec.est > 30) doc.est = rec.est;
+    if (M.up != null) { doc.up = M.up; doc.alt = [M.min, M.max]; }
+    if (M.best) doc.best = M.best;
+    return doc;
+  }
+  function routeDoc(rec, fecha) { return { fecha: fecha, t: rec.t, d: rec.d, est: rec.est || 0, splits: rec.splits || [], rest: rec.rest || 0, trk: rec.trk }; }
   /* the plan and this screen share the account: a finished run lands in the plan as done */
   function saveAcct(rec) {
     var n = $("sacct");
@@ -683,14 +700,16 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
       if (rec.ses !== "libre" && BY[rec.ses]) {
         if (rec.d < 60) { say("Sin distancia por GPS no se guardó en el plan; anótala ahí a mano.", true); return; }
         var s = BY[rec.ses], wk = rec.ses.split("-")[0];
-        var doc = { ses: rec.ses, fecha: s.f, min: Math.round(rec.t / 6) / 10, km: Math.round(rec.d / 10) / 100, gps: true };
+        var doc = runFields(rec, { ses: rec.ses, fecha: s.f, min: Math.round(rec.t / 6) / 10, km: Math.round(rec.d / 10) / 100, gps: true });
         if (rec.pct != null) doc.pct = rec.pct;
+        if (rec.trk && rec.trk.length > 1) jobs.push(db.doc(base + "rutas/" + rec.ses).set(routeDoc(rec, s.f)));
         if (rec.laps && rec.laps.length) doc.v400 = rec.laps.map(function (l) { return l.t; });
         jobs.push(db.doc(base + "carreras/" + rec.ses).set(doc));
         jobs.push(db.doc(base + "dias/" + rec.ses).set({ hecho: true, fecha: s.f, semana: wk, tipo: "carrera" }));
       } else {
-        var ts = Date.now();
-        jobs.push(db.doc(base + "libres/" + rec.f + "-" + ts.toString(36)).set({ tipo: "carrera", fecha: rec.f, ts: ts, seg: rec.t, km: Math.round(rec.d / 10) / 100, gps: true }));
+        var ts = Date.now(), lid = rec.f + "-" + ts.toString(36);
+        jobs.push(db.doc(base + "libres/" + lid).set(runFields(rec, { tipo: "carrera", fecha: rec.f, ts: ts, seg: rec.t, km: Math.round(rec.d / 10) / 100, gps: true })));
+        if (rec.trk && rec.trk.length > 1) jobs.push(db.doc(base + "rutas/libre-" + lid).set(routeDoc(rec, rec.f)));
       }
       say("Guardando en tu plan…");
       Promise.all(jobs).then(function () { say("Guardada en tu plan ✓"); }, function () { say("No se pudo guardar en tu plan. Revisa tu conexión y anótala ahí.", true); });
@@ -775,23 +794,20 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
     var sp = $("spct");
     sp.hidden = rec.pct == null;
     sp.textContent = rec.pct == null ? "" : rec.pct >= 100 ? "Completaste el 100% de la sesión." : "Completaste el " + rec.pct + "% de la sesión.";
-    $("stime").textContent = mmss(rec.t);
-    var pk = rec.d > 60 ? rec.t / rec.d * 1000 : 0;
-    $("space").textContent = paceStr(pk);
-    $("smin").textContent = String(Math.round(rec.t / 6) / 10);
-    $("sest").textContent = rec.d < 60 ? "No hubo señal de GPS suficiente: solo quedó el tiempo." : rec.est > 30 ? "Incluye " + rec.est + " m calculados en línea recta, de ratos con la página en segundo plano o sin señal." : "";
+    var pk = rec.d > 60 ? rec.t / rec.d * 1000 : 0, M = {};
+    if (window.haRuta) M = window.haRuta.render($("sdetail"), rec) || {};
     var ol = $("ssplits"), lines = [];
     ol.textContent = "";
     function row(a, b) { var li = el("li"); li.appendChild(el("span", "", a)); li.appendChild(el("b", "", b)); ol.appendChild(li); }
-    rec.splits.forEach(function (sp, i) { row("Km " + (i + 1), mmss(sp)); lines.push("km " + (i + 1) + " " + mmss(sp)); });
-    var restD = rec.d - rec.splits.length * 1000;
-    if (restD > 50 && rec.splits.length) { row((restD / 1000).toFixed(2) + " km finales", mmss(rec.rest) + " (" + paceStr(rec.rest / restD * 1000) + " /km)"); }
+    rec.splits.forEach(function (sp, i) { lines.push("km " + (i + 1) + " " + mmss(sp)); });
     (rec.fast || []).forEach(function (f) { row(f.n, mmss(f.t) + (f.d > 5 ? " · " + f.d + " m" : "")); });
     (rec.laps || []).forEach(function (l, i) { row("400 m · " + (i + 1), mmss(l.t) + (l.d > 5 ? " · " + l.d + " m por GPS" : "")); });
-    if (!ol.children.length) row("Sin parciales", "–");
+    $("sextra").hidden = !ol.children.length;
+    $("sextral").textContent = rec.laps && rec.laps.length ? "Vueltas de 400 m" : "Rectas";
     var txt = "Carrera " + fdate(rec.f) + " (" + rec.name + (rec.ses !== "libre" ? ", " + rec.big : "") + ")\n" +
       "Tiempo: " + (Math.round(rec.t / 6) / 10) + " min (" + mmss(rec.t) + ")\nDistancia: " + km(rec.d) + " km\nRitmo: " + paceStr(pk) + " min/km";
     if (lines.length) txt += "\nParciales: " + lines.join(", ");
+    if (M.up != null) txt += "\nSubida: +" + M.up + " m (altura " + M.min + " a " + M.max + " m)";
     if (rec.laps && rec.laps.length) txt += "\n400 m: " + rec.laps.map(function (l) { return mmss(l.t); }).join(", ");
     if (rec.fast && rec.fast.length) txt += "\nRectas: " + rec.fast.map(function (f) { return f.d + " m"; }).join(", ");
     $("stext").value = txt;
