@@ -1229,12 +1229,23 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     var m = "", bad = false;
     if (state.saveErr) { m = "No se guardó el último cambio. Revisa tu conexión e inténtalo de nuevo."; bad = true; }
     else if (state.status === "off") m = "Entra a tu cuenta para palomear y guardar tus registros.";
-    else if (state.status === "slow") m = "Tu avance todavía no carga. Si sigue así, revisa tu conexión.";
-    else if (state.status === "error") { m = "Se perdió la conexión con tu avance. Vuelve a abrir la página."; bad = true; }
+    else if (state.status === "slow") m = "Tu avance está tardando en cargar. Revisa tu señal.";
+    else if (state.status === "error") { m = "No se pudo cargar tu avance. Revisa tu señal y vuelve a intentarlo."; bad = true; }
     else if (state.status === "loading") m = "Cargando tu avance…";
     syncEl.textContent = m;
     syncEl.hidden = !m;
     syncEl.classList.toggle("bad", bad);
+    if ((state.status === "slow" || state.status === "error") && !state.saveErr && window.haCuenta && window.haCuenta.reload) {
+      syncEl.appendChild(document.createTextNode(" "));
+      var rb = el("button", "linkbtn", "Reintentar");
+      rb.type = "button";
+      rb.addEventListener("click", function () {
+        state.status = "loading";
+        renderSync();
+        window.haCuenta.reload().catch(function () { state.status = "error"; renderData(); });
+      });
+      syncEl.appendChild(rb);
+    }
   }
 
   function select(id) {
@@ -3413,7 +3424,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
         var timer = setTimeout(function () { if (state.status === "loading") { state.status = "slow"; renderSync(); } }, 10000);
         function settle(k, snap) {
           if (!snap.metadata || !snap.metadata.fromCache) seen[k] = true;
-          if (names.every(function (n) { return seen[n]; }) && state.status !== "error") { clearTimeout(timer); state.status = "ok"; }
+          if (names.every(function (n) { return seen[n]; })) { clearTimeout(timer); state.status = "ok"; }
         }
         function fail() { clearTimeout(timer); state.status = "error"; renderData(); }
         function sub(name, fn) {

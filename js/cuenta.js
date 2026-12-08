@@ -10,7 +10,9 @@
   var me = document.currentScript;
   var GATE = !(me && me.getAttribute("data-gate") === "off");
   var sb = window.supabase.createClient(SB_URL, SB_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "ha-auth" }
+    /* lock: run auth steps directly. The browser lock Supabase uses by default can stay stuck on iPhone
+       when the page comes back from the background, and then nothing loads. */
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "ha-auth", lock: function (name, timeout, fn) { return fn(); } }
   });
 
   var session = null, waiters = [], checked = false;
@@ -29,11 +31,27 @@
     var docs = Object.keys(m).map(function (id) { var v = m[id]; return { id: id, data: function () { return v; } }; });
     (listeners[coll] || []).forEach(function (l) { try { l.fn({ docs: docs, metadata: { fromCache: false } }); } catch (e) { if (window.console) console.error(e); } });
   }
+  /* a request that hangs (weak signal, the phone waking up) is cut at 15 s and tried again, up to three times */
+  function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  function query(make, tries) {
+    tries = tries || 0;
+    var ac = typeof AbortController === "function" ? new AbortController() : null, tm = null;
+    var q = make();
+    if (ac && q.abortSignal) q = q.abortSignal(ac.signal);
+    var cut = new Promise(function (ok, no) { tm = setTimeout(function () { if (ac) ac.abort(); no(new Error("timeout")); }, 15000); });
+    return Promise.race([Promise.resolve(q), cut]).then(function (r) {
+      clearTimeout(tm);
+      if (r && r.error) throw r.error;
+      return r;
+    }, function (e) { clearTimeout(tm); throw e; }).catch(function (e) {
+      if (tries >= 2 || (e && e.status >= 400 && e.status < 500)) throw e;
+      return wait(tries ? 3000 : 1000).then(function () { return query(make, tries + 1); });
+    });
+  }
   function load(coll) {
     var out = {}, from = 0, size = 1000;
     function page() {
-      return sb.from("docs").select("path,data").like("path", likeEsc(coll) + "/%").order("path").range(from, from + size - 1).then(function (r) {
-        if (r.error) throw r.error;
+      return query(function () { return sb.from("docs").select("path,data").like("path", likeEsc(coll) + "/%").order("path").range(from, from + size - 1); }).then(function (r) {
         r.data.forEach(function (row) {
           var id = row.path.slice(coll.length + 1);
           if (id && id.indexOf("/") < 0) out[id] = row.data;
@@ -44,8 +62,13 @@
     return page().then(function () { cache[coll] = out; emit(coll); });
   }
   function fail(coll, e) { (listeners[coll] || []).forEach(function (l) { if (l.err) try { l.err(e); } catch (x) {} }); }
-  function refreshAll() { Object.keys(listeners).forEach(function (c) { load(c).catch(function () {}); }); }
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && session) refreshAll(); });
+  function refreshAll() {
+    return Promise.all(Object.keys(listeners).map(function (c) { return load(c).catch(function (e) { fail(c, e); throw e; }); }));
+  }
+  function quietRefresh() { if (session) refreshAll().catch(function () {}); }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) quietRefresh(); });
+  window.addEventListener("online", quietRefresh);
+  window.addEventListener("pageshow", function (e) { if (e.persisted) quietRefresh(); });
 
   var db = {
     collection: function (p) {
@@ -112,6 +135,7 @@
     }
   };
   window.haCuenta = {
+    reload: function () { return session ? refreshAll() : Promise.reject(new Error("sin sesión")); },
     ready: function () { return !!session; },
     email: function () { return session ? session.user.email : ""; },
     whenChecked: function () { return checkedP; },
