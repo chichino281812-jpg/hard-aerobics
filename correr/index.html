@@ -105,6 +105,14 @@ select { width: 100%; min-height: 52px; border-radius: 14px; border: 0; backgrou
 .live[data-k="fast"] .bar { background: rgba(10, 10, 10, 0.2); }
 .live[data-k="fast"] .bar i { background: #0a0a0a; }
 .next { font-weight: 600; }
+.prog { background: var(--slab); color: var(--on-slab); border-radius: 22px; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+.prog[hidden] { display: none; }
+.prow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pv { font-family: var(--font-wide); font-stretch: 112%; font-weight: 500; font-size: 40px; line-height: 0.95; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.pu { font-size: 13px; opacity: 0.66; text-align: right; font-variant-numeric: tabular-nums; }
+.pbar { position: relative; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--on-slab) 18%, transparent); overflow: hidden; }
+.pbar i { display: block; height: 100%; width: 0; background: var(--run); border-radius: inherit; transition: width 0.6s linear; }
+.pbar b { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--slab); }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .stat { background: var(--slab); color: var(--on-slab); border-radius: 22px; padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .stat.wide { grid-column: 1 / -1; }
@@ -184,6 +192,10 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
       <div class="bar"><i id="fill"></i></div>
       <p class="next" id="next"></p>
     </div>
+    <div class="prog" id="prog" hidden>
+      <div class="prow"><span class="pv" id="ppct">0%</span><span class="pu" id="pleft"></span></div>
+      <div class="pbar" id="pbar"><i id="pfill"></i></div>
+    </div>
     <div class="stats">
       <div class="stat wide"><span class="v" id="dist">0.00</span><span class="u">kilómetros</span></div>
       <div class="stat"><span class="v" id="pnow">–:––</span><span class="u">ritmo ahora /km</span></div>
@@ -202,6 +214,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
     <div class="card done">
       <span class="lbl" id="sname"></span>
       <div class="v" id="sdist"></div>
+      <p class="note" id="spct" hidden></p>
       <div class="trio">
         <div><b id="stime"></b><span>tiempo</span></div>
         <div><b id="space"></b><span>ritmo /km</span></div>
@@ -514,6 +527,34 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
     return s.manual ? !!st.mPaused : !!(st.clock && st.clock.paused());
   }
   function total() { return st.acc + segPos(); }
+  /* the progress line: share of the planned run already done. A 400 m has no fixed time, so it counts as LAP_EST */
+  var LAP_EST = 105;
+  function phLen(p) { return p.manual ? LAP_EST : p.s; }
+  function progress() {   // time actually run in each phase, capped at its plan, so skipped phases do not count
+    var ph = allPhases(st.segs), T = total(), spent = {}, tot = 0, done = 0, man = false, k = 0, left = 0;
+    var cs = seg(), cg = cs ? cs.ph[cs.manual || cs.free ? 0 : st.pi].g : ph.length;
+    st.marks.forEach(function (m, i) { var nx = st.marks[i + 1]; spent[m.g] = (spent[m.g] || 0) + Math.max(0, (nx ? nx.t : T) - m.t); });
+    ph.forEach(function (p) {
+      var d = phLen(p), sp = spent[p.g] || 0;
+      tot += d;
+      if (p.g > cg) left += d; else if (p.g === cg) left += Math.max(0, d - sp);
+      if (p.manual) { man = true; done += k++ < st.laps.length ? d : Math.min(d * 0.95, sp); }
+      else done += Math.min(d, sp);
+    });
+    return { f: tot ? Math.min(1, done / tot) : 0, left: left, man: man };
+  }
+  function progTicks() {
+    var bar = $("pbar");
+    if (bar.dataset.ses === st.ses) return;
+    bar.dataset.ses = st.ses;
+    Array.prototype.slice.call(bar.querySelectorAll("b")).forEach(function (b) { bar.removeChild(b); });
+    var ph = allPhases(st.segs), tot = 0, at = 0;
+    ph.forEach(function (p) { tot += phLen(p); });
+    ph.forEach(function (p, i) {
+      at += phLen(p);
+      if (i < ph.length - 1 && tot) { var b = el("b"); b.style.left = (at / tot * 100).toFixed(2) + "%"; bar.appendChild(b); }
+    });
+  }
   function mark() { var s = seg(), ph = s.ph[s.manual || s.free ? 0 : st.pi]; st.marks.push({ g: ph.g, t: total(), d: gps.dist }); }
   function startSeg(at) {
     var s = seg();
@@ -608,6 +649,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
   }
   /* early: stopped by hand. cut: the clock was already stopped by a skip. */
   function finish(early, cut) {
+    var pct = st.segs[0].free ? null : Math.min(100, Math.round(progress().f * 100));
     if (early) { st.acc += segPos(); if (st.clock) st.clock.stop(); }
     else if (!cut && st.clock) { var c = st.clock; setTimeout(function () { if (!st || st.done) { c.stop(); keepOff(); } }, 14000); }
     st.done = true;
@@ -617,7 +659,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
     wakeOff();
     if (early || cut) keepOff();
     var s = BY[st.ses], T = Math.round(st.acc), ph = allPhases(st.segs);
-    var rec = { ses: s.id, name: s.name, big: s.big, f: today(), t: T, d: Math.round(gps.dist), est: Math.round(gps.est), splits: gps.splits.slice(), rest: Math.round(T - gps.splitT), laps: st.laps, fast: [] };
+    var rec = { ses: s.id, name: s.name, big: s.big, f: today(), t: T, d: Math.round(gps.dist), est: Math.round(gps.est), splits: gps.splits.slice(), rest: Math.round(T - gps.splitT), laps: st.laps, fast: [], pct: pct };
     st.marks.forEach(function (m, i) {
       var p = ph[m.g], nx = st.marks[i + 1];
       if (p && p.k === "fast" && !p.manual) rec.fast.push({ n: p.n, t: Math.round((nx ? nx.t : st.acc) - m.t), d: Math.round((nx ? nx.d : gps.dist) - m.d) });
@@ -642,6 +684,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
         if (rec.d < 60) { say("Sin distancia por GPS no se guardó en el plan; anótala ahí a mano.", true); return; }
         var s = BY[rec.ses], wk = rec.ses.split("-")[0];
         var doc = { ses: rec.ses, fecha: s.f, min: Math.round(rec.t / 6) / 10, km: Math.round(rec.d / 10) / 100, gps: true };
+        if (rec.pct != null) doc.pct = rec.pct;
         if (rec.laps && rec.laps.length) doc.v400 = rec.laps.map(function (l) { return l.t; });
         jobs.push(db.doc(base + "carreras/" + rec.ses).set(doc));
         jobs.push(db.doc(base + "dias/" + rec.ses).set({ hecho: true, fecha: s.f, semana: wk, tipo: "carrera" }));
@@ -706,6 +749,15 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
     if (s.manual || s.free) $("clock").textContent = mmss(Math.floor(t));
     else { var inPh = t - s.st[st.pi]; $("clock").textContent = mmss(Math.ceil(Math.max(0, ph.s - inPh))); $("fill").style.width = Math.min(100, inPh / ph.s * 100).toFixed(1) + "%"; }
     $("ttot").textContent = mmss(Math.floor(T));
+    var pg = $("prog");
+    pg.hidden = !!st.segs[0].free;
+    if (!pg.hidden) {
+      progTicks();
+      var P = progress(), pc = Math.floor(P.f * 100);
+      $("ppct").textContent = pc + "%";
+      $("pfill").style.width = (P.f * 100).toFixed(1) + "%";
+      $("pleft").textContent = "completado · faltan " + (P.man ? "≈ " : "") + mmss(Math.ceil(P.left));
+    }
     $("dist").textContent = km(gps.dist);
     $("pnow").textContent = paceStr(paceNow());
     $("pavg").textContent = paceStr(gps.dist > 60 ? T / gps.dist * 1000 : 0);
@@ -720,6 +772,9 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
   function summary(rec) {
     $("sname").textContent = rec.name + " · " + fdate(rec.f) + (rec.big && rec.ses !== "libre" ? " · " + rec.big : "");
     $("sdist").textContent = km(rec.d) + " km";
+    var sp = $("spct");
+    sp.hidden = rec.pct == null;
+    sp.textContent = rec.pct == null ? "" : rec.pct >= 100 ? "Completaste el 100% de la sesión." : "Completaste el " + rec.pct + "% de la sesión.";
     $("stime").textContent = mmss(rec.t);
     var pk = rec.d > 60 ? rec.t / rec.d * 1000 : 0;
     $("space").textContent = paceStr(pk);

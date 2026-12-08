@@ -452,6 +452,36 @@ table.meals td.t small { display: block; font-weight: 400; color: var(--muted); 
 .foot .foot-lead { font-size: 14.5px; color: var(--ink); }
 
 /* rest timer */
+/* gym clock: how long a whole workout takes */
+.gc { display: flex; flex-direction: column; gap: 12px; border-radius: 22px; padding: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.gc[hidden], .gcpill[hidden], .rt-prog[hidden] { display: none; }
+.gc.on { background: var(--band); color: var(--on-band); box-shadow: none; }
+.gc-lbl { font-size: 13.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.gc.on .gc-lbl { color: inherit; opacity: 0.72; }
+.gc.on .gc-lbl::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--run); }
+.gc.on.paused .gc-lbl::before { background: currentColor; opacity: 0.5; }
+.gc-time { font-family: var(--font-wide); font-stretch: 112%; font-weight: 500; font-size: clamp(56px, 19vw, 88px); line-height: 0.92; letter-spacing: -0.055em; font-variant-numeric: tabular-nums; }
+.gc.on.paused .gc-time { opacity: 0.45; }
+.gc-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.gc .rt-go { flex: 1 1 100%; }
+.gc .btn-s { flex: 1 1 130px; min-height: 54px; border-radius: 999px; font-size: 16px; font-weight: 600; }
+.gc.on .btn-s { color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
+.gc .btn-s.arm { background: var(--bad); color: var(--on-bad); box-shadow: none; }
+.gc-note { font-size: 13px; opacity: 0.7; max-width: 52ch; }
+.gc.done { flex-direction: row; align-items: baseline; justify-content: space-between; padding: 14px 18px; }
+.gc.done .gc-big { font-family: var(--font-wide); font-stretch: 112%; font-weight: 600; font-size: 26px; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.gcpill { flex: none; font: inherit; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--on-band); background: var(--band); border: 0; border-radius: 999px; padding: 7px 14px; min-height: 36px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.gcpill i { width: 8px; height: 8px; border-radius: 50%; background: var(--run); }
+.gcpill.pause i { background: currentColor; opacity: 0.5; }
+.rt-prog { display: flex; flex-direction: column; gap: 8px; }
+.rt-prow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; }
+.rt-prow b { font-family: var(--font-wide); font-stretch: 112%; font-weight: 600; font-size: 22px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.rt-prow span { opacity: 0.7; font-variant-numeric: tabular-nums; text-align: right; }
+.rt-pbar { position: relative; height: 10px; border-radius: 999px; background: var(--lift-soft); overflow: hidden; }
+.rt-pbar i { display: block; height: 100%; width: 0; background: var(--run); border-radius: inherit; }
+.rt-pbar b { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--bg); }
+.rt[data-k="fast"] .rt-pbar { background: rgba(10, 10, 10, 0.2); }
+.rt[data-k="fast"] .rt-pbar i { background: #0a0a0a; }
 .timer { position: fixed; left: 12px; right: 12px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); z-index: 5; max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 10px; background: var(--band); color: var(--on-band); border-radius: 22px; padding: 10px 12px 10px 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22); }
 body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; }
 .timer[hidden] { display: none; }
@@ -587,6 +617,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   <div class="backbar" data-v="sesion libre">
     <button type="button" class="btn-s" id="back">‹ Hoy</button>
     <span id="backlab"></span>
+    <button type="button" class="gcpill" id="gcpill" hidden aria-label="Tiempo de entrenamiento"><i></i><b>0:00</b></button>
   </div>
 
   <div class="viewhead" data-v="plan">
@@ -643,6 +674,13 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
       <h3>Cargas de trabajo</h3>
       <div class="tablewrap wbox">
         <table class="data"><thead><tr><th>Ejercicio</th><th>Primera</th><th>Última</th><th>Cambio</th></tr></thead><tbody id="crows"></tbody></table>
+      </div>
+    </div>
+    <div id="gtimes" class="subsec" hidden>
+      <h3>Tiempo en el gym</h3>
+      <p id="gsum"></p>
+      <div class="tablewrap wbox">
+        <table class="data"><thead><tr><th>Fecha</th><th>Entrenamiento</th><th>Tiempo</th></tr></thead><tbody id="grows"></tbody></table>
       </div>
     </div>
     <div id="carreras" class="subsec" hidden>
@@ -1064,7 +1102,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   var nextS = SESS.filter(function (s) { return s.fecha > HOY; })[0];
   var state = {
     sel: (todayS || nextS || SESS[SESS.length - 1]).id,
-    done: {}, peso: [], log: {}, runs: {}, medidas: [], pruebas: [], notas: {}, variant: {}, libres: [], apodo: "", nombre: "",
+    done: {}, dur: {}, peso: [], log: {}, runs: {}, medidas: [], pruebas: [], notas: {}, variant: {}, libres: [], apodo: "", nombre: "",
     status: "loading", saveErr: false
   };
   var pending = {};
@@ -1252,6 +1290,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     if (v === "hoy") renderHome();
     if (v === "libres") renderHub();
     window.scrollTo(0, v === "sesion" && !same ? scrollPos.sesion || 0 : 0);
+    gcPaint();
   }
 
   function sesMeta(s) {
@@ -1502,14 +1541,21 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
       var avg = r.laps.length ? r.laps.reduce(function (a, b) { return a + b; }, 0) / r.laps.length : 0;
       return "Pista, " + r.laps.length + "×" + (r.dist || "") + " m" + (avg ? ", promedio " + mmss(avg) : "");
     }
-    return "Gym libre: " + (r.foco || "rutina") + (r.total ? ", " + (r.hechos || 0) + " de " + r.total : "");
+    return "Gym libre: " + (r.foco || "rutina") + (r.total ? ", " + (r.hechos || 0) + " de " + r.total : "") + (r.seg ? " en " + durTxt(r.seg) : "");
   }
   function openFree(k) {
     if (!(fr.mode && fr.started)) fr = newFree(k);
     goTo("libre");
   }
-  function dropFree() { fr = { mode: null }; stopTimer(); goTo("libres"); }
-  function saveFree(data, msg) {
+  function dropFree() { gcDrop("libre-gym"); fr = { mode: null }; stopTimer(); goTo("libres"); }
+  function finishFreeGym(g, msg) {
+    if (fr.saving) return;
+    var n = g.items.filter(function (it) { return fr.did[it[0]]; }).length, sec = ctx.ready ? gcTake("libre-gym") : null;
+    var data = { tipo: "gym", foco: g.n, hechos: n, total: g.items.length };
+    if (sec) data.seg = sec;
+    saveFree(data, msg, function () { if (sec) gcPut("libre-gym", "Gym libre: " + g.n, sec); });
+  }
+  function saveFree(data, msg, onFail) {
     if (!ctx.ready) { msg.textContent = "Para guardar, abre esta página con tu cuenta de Claude."; msg.className = "fmsg bad"; msg.hidden = false; return; }
     if (fr.saving) return;
     fr.saving = true;
@@ -1519,6 +1565,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     try { p = ctx.db.doc(ctx.base + "/libres/" + HOY + "-" + data.ts.toString(36)).set(data); } catch (e) { p = Promise.reject(e); }
     Promise.resolve(p).then(function () { fr = { mode: null }; stopTimer(); goTo("libres"); }, function () {
       fr.saving = false;
+      if (onFail) onFail();
       msg.textContent = "No se guardó. Revisa tu conexión e inténtalo de nuevo.";
       msg.className = "fmsg bad";
       msg.hidden = false;
@@ -1666,6 +1713,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
         var g = fr.gym;
         box.appendChild(el("h2", "", g.n));
         box.appendChild(el("p", "lead", g.d + ". Palomea cada ejercicio al terminar todas sus series. Calienta antes con una o dos series ligeras."));
+        box.appendChild(gcBox("libre-gym", "Gym libre: " + g.n, function () { finishFreeGym(g, msg); }, function () { return 0; }));
         box.appendChild(fbtn("rest-btn", "Iniciar descanso de " + mmss(g.rest), function () { startTimer(g.rest, g.n); }));
         var gl = el("div", "glist");
         g.items.forEach(function (it) {
@@ -1688,10 +1736,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
           gl.appendChild(rowi);
         });
         box.appendChild(gl);
-        row.appendChild(fbtn("btn", "Terminé la rutina", function () {
-          var n = g.items.filter(function (it) { return fr.did[it[0]]; }).length;
-          saveFree({ tipo: "gym", foco: g.n, hechos: n, total: g.items.length }, msg);
-        }));
+        row.appendChild(fbtn("btn", "Terminé la rutina", function () { finishFreeGym(g, msg); }));
         row.appendChild(fbtn("btn-s", "Cambiar rutina", function () { fr.stage = "pick"; fr.started = false; renderLibre(); }));
         box.appendChild(row);
       }
@@ -2053,6 +2098,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     top.appendChild(doodle(day.type === "run" ? "run" : "gym"));
     top.appendChild(doneControl(false));
     sessionEl.appendChild(top);
+    if (day.type === "lift") sessionEl.appendChild(gcBox(s.id, day.name, function () { setDone(s.id, true); }, function () { return state.done[s.id] ? state.dur[s.id] || -1 : 0; }));
 
     var warm = el("details", "warm");
     warm.open = true;
@@ -2152,6 +2198,81 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     refreshLogs();
     rtBuild();
   }
+
+  /* ---------- gym clock: how long a whole workout takes ----------
+     One clock at a time, kept on this phone as the time already counted plus when it was last started,
+     so it keeps counting with the screen locked, in another tab or with the page closed. */
+  var GC_KEY = "plan-fuerza-carrera.gym.reloj", gcIv = null, gcReg = {};
+  function gcGet() { var c = lsGet(GC_KEY); return c && typeof c.id === "string" ? c : null; }
+  function gcSec(c) { return c ? Math.max(0, Math.floor(((c.acc || 0) + (c.since ? Date.now() - c.since : 0)) / 1000)) : 0; }
+  function gcSave(c) { lsSet(GC_KEY, c); gcPaint(); }
+  function gcStart(id, name) { gcSave({ id: id, name: name, acc: 0, since: Date.now() }); }
+  function gcPut(id, name, sec) { gcSave({ id: id, name: name, acc: sec * 1000, since: 0 }); }   // give back a time that failed to save, paused
+  function gcToggle() { var c = gcGet(); if (!c) return; if (c.since) { c.acc += Date.now() - c.since; c.since = 0; } else c.since = Date.now(); gcSave(c); }
+  function gcTake(id) { var c = gcGet(); if (!c || c.id !== id) return null; var t = gcSec(c); lsSet(GC_KEY, null); gcPaint(); return t > 0 ? t : null; }
+  function gcDrop(id) { var c = gcGet(); if (c && c.id === id) { lsSet(GC_KEY, null); gcPaint(); } }
+  function durTxt(sec) { var m = Math.round(sec / 60); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60 + 100).slice(1) + " min"; }
+  function gcViewId() { return view === "sesion" ? state.sel : view === "libre" && fr.mode === "gym" && fr.stage === "do" ? "libre-gym" : null; }
+  /* r.finish() saves the workout and takes the clock; r.prev() is the saved time (seconds), -1 when done without one */
+  function gcBox(id, name, finish, prev) {
+    gcReg[id] = { name: name, finish: finish, prev: prev };
+    var box = el("div", "gc");
+    box.dataset.id = id;
+    gcFill(box);
+    return box;
+  }
+  function gcFill(box) {
+    var id = box.dataset.id, r = gcReg[id], c = gcGet(), mine = !!(c && c.id === id);
+    if (!r) return;
+    box.textContent = "";
+    box.hidden = false;
+    box.className = "gc" + (mine ? " on" + (c.since ? "" : " paused") : "");
+    if (mine) {
+      box.appendChild(el("span", "gc-lbl", c.since ? "Tiempo de entrenamiento" : "En pausa"));
+      var t = el("div", "gc-time", clock(gcSec(c) * 1000));
+      t.setAttribute("role", "timer");
+      box.appendChild(t);
+      var b = el("div", "gc-btns");
+      b.appendChild(plainBtn("btn-s", c.since ? "Pausa" : "Seguir", gcToggle));
+      b.appendChild(confirmBtn("Terminar", function () { r.finish(); }));
+      box.appendChild(b);
+      box.appendChild(el("p", "gc-note", "Sigue contando aunque bloquees el teléfono o cierres la página. Al terminar se guarda tu tiempo" + (id === "libre-gym" ? " con la rutina." : " y se palomea la sesión.")));
+      return;
+    }
+    var prev = r.prev ? r.prev() : 0;
+    if (prev < 0) { box.hidden = true; return; }
+    if (prev > 0) {
+      box.className = "gc done";
+      box.appendChild(el("span", "gc-lbl", "Te tomó"));
+      box.appendChild(el("span", "gc-big", durTxt(prev)));
+      return;
+    }
+    box.appendChild(el("span", "gc-lbl", "¿Cuánto te tardas?"));
+    var bt = el("div", "gc-btns");
+    bt.appendChild(plainBtn("rt-go", "Empezar entrenamiento", function () { gcStart(id, r.name); }));
+    box.appendChild(bt);
+    box.appendChild(el("p", "gc-note", c ? "Esto reinicia el cronómetro que tienes corriendo en " + c.name + "." : "Tócalo al empezar el calentamiento y termina cuando acabes la última serie."));
+  }
+  function gcPaint() {
+    document.querySelectorAll(".gc[data-id]").forEach(gcFill);
+    var c = gcGet(), pill = $("gcpill"), vid = gcViewId(), show = !!(c && vid && c.id === vid);
+    pill.hidden = !show;
+    $("backlab").hidden = show;
+    if (show) { pill.classList.toggle("pause", !c.since); pill.lastChild.textContent = clock(gcSec(c) * 1000); }
+    if (c && c.since) { if (!gcIv) gcIv = setInterval(gcTick, 1000); }
+    else if (gcIv) { clearInterval(gcIv); gcIv = null; }
+  }
+  function gcTick() {
+    var c = gcGet();
+    if (!c || !c.since) { gcPaint(); return; }
+    var txt = clock(gcSec(c) * 1000);
+    document.querySelectorAll(".gc.on .gc-time").forEach(function (n) { n.textContent = txt; });
+    var pill = $("gcpill");
+    if (!pill.hidden) pill.lastChild.textContent = txt;
+  }
+  $("gcpill").addEventListener("click", function () { var g = document.querySelector(".gc.on"); if (g) g.scrollIntoView({ block: "center", behavior: "smooth" }); });
+  window.addEventListener("storage", function (e) { if (e.key === GC_KEY) gcPaint(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) gcPaint(); });
 
   /* ---------- rest timer ---------- */
   function mmss(sec) {
@@ -2666,6 +2787,28 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     clock.textContent = seg.manual ? mmss(Math.floor(inPh)) : mmss(Math.ceil(Math.max(0, ph.s - inPh)));
     if (bar) bar.style.width = (seg.manual ? 0 : Math.min(100, inPh / ph.s * 100)).toFixed(1) + "%";
     if (tot) tot.textContent = "Total " + mmss(Math.floor(rt.acc + t));
+    var pc = $("rt-pct");
+    if (pc) {
+      var P = rtProgress(), man = rt.segs.some(function (x) { return x.manual; });
+      pc.textContent = Math.floor(P.f * 100) + "%";
+      $("rt-pfill").style.width = (P.f * 100).toFixed(1) + "%";
+      $("rt-pleft").textContent = "completado · faltan " + (man ? "≈ " : "") + mmss(Math.ceil(P.left));
+    }
+  }
+  /* the progress line: phases already behind count whole, the current one by its time; a 400 m counts as about 105 s */
+  function rtLen(p) { return p.manual ? 105 : p.s; }
+  function rtProgress() {
+    var tot = 0, done = 0, t = rtPos();
+    rt.segs.forEach(function (sg, i) {
+      var cur = sg.manual ? 0 : rt.pi;
+      sg.ph.forEach(function (p, j) {
+        var d = rtLen(p);
+        tot += d;
+        if (i < rt.si || (i === rt.si && j < cur)) done += d;
+        else if (i === rt.si && j === cur) done += Math.min(d * (p.manual ? 0.95 : 1), Math.max(0, sg.manual ? t : t - sg.st[j]));
+      });
+    });
+    return { f: tot ? Math.min(1, done / tot) : 0, left: Math.max(0, tot - done) };
   }
   function rtPreload(s) {
     var files = segFiles(runSegs(s)).concat(["prueba"]);
@@ -2766,6 +2909,15 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
 
     var seg = rtSeg(), ph = seg.ph[seg.manual ? 0 : rt.pi], next = plan[ph.g + 1], paused = rtPaused();
     box.dataset.k = paused ? "pause" : ph.k;
+    var pg = el("div", "rt-prog"), prow = el("div", "rt-prow"), pb = el("div", "rt-pbar"), pf = el("i"), pt = 0, pa = 0;
+    var pp = el("b", "", "0%"), pl = el("span", "", "");
+    pp.id = "rt-pct"; pl.id = "rt-pleft"; pf.id = "rt-pfill";
+    prow.appendChild(pp); prow.appendChild(pl);
+    pb.appendChild(pf);
+    plan.forEach(function (p) { pt += rtLen(p); });
+    plan.forEach(function (p, i) { pa += rtLen(p); if (i < plan.length - 1 && pt) { var tk = el("b"); tk.style.left = (pa / pt * 100).toFixed(2) + "%"; pb.appendChild(tk); } });
+    pg.appendChild(prow); pg.appendChild(pb);
+    box.appendChild(pg);
     var pn = el("div", "rt-phase", paused ? "En pausa" : ph.n);
     pn.setAttribute("aria-live", "polite");
     box.appendChild(pn);
@@ -2940,7 +3092,24 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     });
     drawWeeks();
     renderCargas();
+    renderGymTimes();
     renderRuns();
+  }
+  function renderGymTimes() {
+    var rows = [];
+    Object.keys(state.dur).forEach(function (id) { var s = BY[id]; if (s && s.t.type === "lift") rows.push({ fecha: s.fecha, n: s.t.name + " · " + s.w.label, seg: state.dur[id] }); });
+    state.libres.forEach(function (r) { if (r.tipo === "gym" && r.seg > 0) rows.push({ fecha: r.fecha, n: "Libre: " + (r.foco || "rutina"), seg: r.seg }); });
+    rows.sort(function (a, b) { return a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0; });
+    $("gtimes").hidden = rows.length === 0;
+    var tb = $("grows"), sum = 0;
+    tb.textContent = "";
+    rows.forEach(function (r) {
+      sum += r.seg;
+      var tr = el("tr");
+      [fdate(r.fecha), r.n, durTxt(r.seg)].forEach(function (c) { tr.appendChild(el("td", "", c)); });
+      tb.appendChild(tr);
+    });
+    $("gsum").textContent = rows.length ? (rows.length === 1 ? "Un entrenamiento medido: " + durTxt(sum) + "." : rows.length + " entrenamientos medidos, en promedio " + durTxt(sum / rows.length) + " cada uno.") : "";
   }
 
   function renderCargas() {
@@ -3103,6 +3272,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   }
 
   function renderData() {
+    gcPaint();
     renderSummary();
     renderHome();
     if (view === "libres") renderHub();
@@ -3118,24 +3288,29 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   }
 
   /* ---------- writes ---------- */
-  function toggle(id) {
+  function toggle(id) { setDone(id, !state.done[id]); }
+  /* marking a gym day done also stops its clock and keeps the time in the same record */
+  function setDone(id, val) {
     if (!ctx.ready || id in pending) return;
-    var s = BY[id], val = !state.done[id];
+    var s = BY[id], was = !!state.done[id], prevDur = state.dur[id];
+    var sec = val ? gcTake(id) : null, fromClock = sec != null;
+    if (val && sec == null && prevDur) sec = prevDur;
     pending[id] = val;
-    if (val) state.done[id] = true; else delete state.done[id];
+    if (val) { state.done[id] = true; if (sec) state.dur[id] = sec; } else { delete state.done[id]; delete state.dur[id]; }
     state.saveErr = false;
     renderData();
     var ref = ctx.db.doc(ctx.base + "/dias/" + id);
+    var data = { hecho: true, fecha: s.fecha, semana: s.w.id, tipo: s.t.type === "run" ? "carrera" : "fuerza" };
+    if (sec) data.seg = sec;
     var p;
-    try {
-      p = val ? ref.set({ hecho: true, fecha: s.fecha, semana: s.w.id, tipo: s.t.type === "run" ? "carrera" : "fuerza" }) : ref.delete();
-    } catch (e) { p = Promise.reject(e); }
+    try { p = val ? ref.set(data) : ref.delete(); } catch (e) { p = Promise.reject(e); }
     Promise.resolve(p).then(function () {
       delete pending[id];
       renderData();
     }, function () {
       delete pending[id];
-      if (val) delete state.done[id]; else state.done[id] = true;
+      if (was) { state.done[id] = true; if (prevDur) state.dur[id] = prevDur; else delete state.dur[id]; } else { delete state.done[id]; delete state.dur[id]; }
+      if (fromClock) gcPut(id, s.t.name, sec);
       state.saveErr = true;
       renderData();
     });
@@ -3249,13 +3424,14 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
           }, fail);
         }
         sub("dias", function (docs) {
-          var done = {};
+          var done = {}, dur = {};
           docs.forEach(function (d) {
             var v = d.data();
-            if (v && v.hecho === true && BY[d.id]) done[d.id] = true;
+            if (v && v.hecho === true && BY[d.id]) { done[d.id] = true; if (num(v.seg) > 0) dur[d.id] = num(v.seg); }
           });
-          for (var id in pending) { if (pending[id]) done[id] = true; else delete done[id]; }
+          for (var id in pending) { if (pending[id]) { done[id] = true; if (state.dur[id]) dur[id] = state.dur[id]; } else { delete done[id]; delete dur[id]; } }
           state.done = done;
+          state.dur = dur;
         });
         sub("peso", function (docs) { state.peso = pesoRows(docs); });
         sub("log", function (docs) {
