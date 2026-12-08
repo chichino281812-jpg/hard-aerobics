@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>if (location.protocol === "http:" && /hardaerobics\.club$/.test(location.hostname)) location.replace("https://hardaerobics.club" + location.pathname + location.search);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hard Aerobics</title>
+<meta name="theme-color" content="#f2f1ed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hard Aerobics">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<style>
+/* Hard Aerobics, carrera con GPS. Mismo sistema que la app del plan: una sola familia (Archivo,
+   ancha para cifras y títulos), papel o negro, contenido separado con aire y líneas finas.
+   Las cifras de la carrera van en bloques negros como los de Libre; naranja = correr y lo que
+   se toca para arrancar; verde ácido = hecho; rojo solo para errores. */
+:root {
+  --bg: #f2f1ed; --surface: #ffffff; --ink: #0a0a0a; --muted: #6b6963; --line: #dddbd5;
+  --run: #ff5a00; --run-soft: #ffe3d1; --accent-text: #b84100; --acid: #c6ff00; --good-soft: #edf8c4;
+  --bad: #b3261e; --on-bad: #ffffff; --slab: #0a0a0a; --on-slab: #f2f1ed;
+  --font-wide: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Archivo", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a0a0a; --surface: #171716; --ink: #f2f1ed; --muted: #9c9a94; --line: #2b2a28;
+    --run: #ff5a00; --run-soft: #33170a; --accent-text: #ff7a33; --acid: #c6ff00; --good-soft: #232a08;
+    --bad: #ff6b61; --on-bad: #0a0a0a; --slab: #171716; --on-slab: #f2f1ed;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, p, ol, ul { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 18px 20px calc(40px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 26px; }
+
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: env(safe-area-inset-top, 0px); }
+.top h1 { font-size: 0; line-height: 0; flex: none; }
+.logo { display: block; width: 190px; height: auto; overflow: visible; color: var(--ink); }
+.top a { font-size: 15px; font-weight: 600; color: var(--ink); text-underline-offset: 3px; padding-bottom: 4px; }
+
+[hidden] { display: none !important; }
+section { display: flex; flex-direction: column; gap: 26px; }
+.card { display: flex; flex-direction: column; gap: 12px; min-width: 0; border-top: 1px solid var(--line); padding-top: 20px; }
+#home > .card:first-of-type { border-top: 0; padding-top: 0; }
+.lbl { font-size: 14px; font-weight: 500; color: var(--muted); }
+.note { font-size: 14px; color: var(--muted); max-width: 52ch; }
+.note.ok { color: var(--accent-text); font-weight: 600; }
+.note.bad { color: var(--bad); font-weight: 600; }
+select { width: 100%; min-height: 52px; border-radius: 14px; border: 0; background: var(--surface); padding: 10px 14px; font-weight: 600; font-size: 17px; -webkit-appearance: none; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
+.ses-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.big { font-family: var(--font-wide); font-stretch: 125%; font-weight: 600; font-size: 32px; line-height: 1; letter-spacing: -0.04em; text-wrap: balance; }
+.dd { display: block; flex: none; width: 104px; height: 92px; margin: -20px -4px -6px 0; transform: rotate(5deg); overflow: visible; filter: url(#wob); pointer-events: none; }
+.dd .ln, .dd .ln * { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.dd .or { fill: var(--run); stroke: var(--run); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.dd .ac { fill: none; stroke: var(--run); stroke-width: 3.4; stroke-linecap: round; }
+
+.modes { display: flex; flex-direction: column; gap: 8px; }
+.modes label { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border-radius: 16px; padding: 14px 16px; cursor: pointer; box-shadow: inset 0 0 0 1px transparent; }
+.modes label.on { box-shadow: inset 0 0 0 2px var(--ink); }
+.modes input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ink); flex: none; }
+.modes b { display: block; font-weight: 600; }
+.modes span { font-size: 14px; color: var(--muted); }
+
+.go { font: inherit; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; text-align: left; width: 100%; min-height: 76px; padding: 8px 10px 8px 28px; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.go::after { content: ""; flex: none; width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle at 63% 40%, var(--ink) 0 30%, transparent 33%), var(--run); box-shadow: 0 0 22px 1px color-mix(in srgb, var(--run) 75%, transparent); }
+.go:active { opacity: 0.86; }
+.btn { font: inherit; font-size: 15px; font-weight: 600; border-radius: 999px; padding: 10px 18px; min-height: 46px; cursor: pointer; border: 0; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.btn.primary { background: var(--ink); color: var(--bg); box-shadow: none; }
+.btn.arm { background: var(--bad); color: var(--on-bad); box-shadow: none; }
+.btn:disabled, .go:disabled { opacity: 0.45; cursor: not-allowed; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.list { list-style: none; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 2px; font-size: 15px; border-bottom: 1px solid var(--line); }
+.list li b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.list li.fast span { font-weight: 600; color: var(--accent-text); }
+.list li.was { opacity: 0.45; }
+.list li.now { background: var(--ink); color: var(--bg); padding: 10px 12px; border-radius: 12px; border-bottom-color: transparent; font-weight: 600; }
+.list li.now span { color: inherit; }
+
+/* run screen */
+.live { border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
+.live[data-k="fast"] { background: var(--run); color: #0a0a0a; }
+.live[data-k="fast"] .gps { color: inherit; }
+.live[data-k="rec"] { background: var(--run-soft); }
+.live[data-k="fast"] .lbl, .live[data-k="fast"] .sub { color: inherit; opacity: 0.8; }
+.phase { font-family: var(--font-wide); font-stretch: 125%; font-weight: 600; font-size: 30px; line-height: 1.02; letter-spacing: -0.04em; }
+.sub { font-size: 15px; color: var(--muted); }
+.clock { font-family: var(--font-wide); font-stretch: 112%; font-weight: 500; font-size: clamp(76px, 26vw, 120px); line-height: 0.92; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+.live[data-k="pause"] .clock { opacity: 0.4; }
+.bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--run); }
+.live[data-k="fast"] .bar { background: rgba(10, 10, 10, 0.2); }
+.live[data-k="fast"] .bar i { background: #0a0a0a; }
+.next { font-weight: 600; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat { background: var(--slab); color: var(--on-slab); border-radius: 22px; padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.stat.wide { grid-column: 1 / -1; }
+.stat .v { font-family: var(--font-wide); font-stretch: 112%; font-weight: 500; font-size: 40px; line-height: 0.95; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.stat.wide .v { font-size: 76px; color: var(--run); }
+.stat .u { font-size: 13px; opacity: 0.66; }
+.gps { font-size: 14px; font-weight: 600; }
+.gps.ok { color: var(--accent-text); }
+.gps.bad { color: var(--bad); }
+.warn { font: inherit; font-weight: 600; color: var(--on-bad); background: var(--bad); border: 0; border-radius: 16px; padding: 14px 16px; min-height: 54px; cursor: pointer; text-align: left; width: 100%; }
+.warn[hidden] { display: none; }
+
+/* summary */
+.done { background: var(--slab); color: var(--on-slab); border-radius: 26px; border-top: 0; padding: 22px 20px 20px; }
+.done .lbl, .done .trio span, .done .note { color: inherit; opacity: 0.66; }
+.done .v { color: var(--run); font-family: var(--font-wide); font-stretch: 112%; font-weight: 500; font-size: 72px; line-height: 0.92; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.trio div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.trio b { font-family: var(--font-wide); font-stretch: 112%; font-weight: 500; font-size: 28px; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.trio span { font-size: 13px; color: var(--muted); }
+textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; background: var(--surface); color: var(--ink); padding: 12px 14px; font: inherit; font-size: 14px; }
+.hist li { flex-direction: column; align-items: stretch; gap: 2px; }
+.hist li small { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter></svg>
+<main class="wrap">
+  <div class="top">
+    <h1><svg class="logo" role="img" aria-label="Hard Aerobics" viewBox="117 94 750 265" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" transform="translate(133.6 243.9)" d="M9.1 0 33.1 -136H67.2L57.9 -83.7H146.1L155.3 -136H189.5L165.6 0H131.4L141.1 -54.8H53L43.3 0ZM178.2 0 269.5 -136H307.9L351.5 0H315.4L307.8 -24.5H230.3L214.3 0ZM247.5 -50.9H300L291.1 -81.9Q290.5 -84 289.5 -87.9Q288.4 -91.8 287.4 -96Q286.4 -100.2 285.5 -103.5Q284.7 -106.8 284.5 -107.6H282.8Q280.5 -103.7 277.6 -98.8Q274.7 -93.8 272 -89.2Q269.2 -84.6 267.5 -81.8ZM364 0 387.9 -136H492.3Q506.8 -136 516 -131.3Q525.1 -126.5 529.5 -118.5Q534 -110.4 534 -100.5Q534 -90.3 530.4 -80.9Q526.8 -71.5 519.6 -64.1Q512.4 -56.7 501.3 -52.3L520 0H483.4L467.7 -47.2H406.4L398.1 0ZM411.1 -74.1H475.8Q482.1 -74.1 487.2 -76.8Q492.3 -79.5 495.3 -84.3Q498.3 -89.1 498.3 -95.4Q498.3 -102 494.3 -105.5Q490.3 -109 482.9 -109H417.4ZM537.1 0 561.1 -136H631Q666 -136 685.4 -121.9Q704.7 -107.7 704.7 -81.2Q704.7 -69.4 702.1 -59.2Q699.4 -49 694.6 -40.5Q687.5 -27.4 675.4 -18.3Q663.3 -9.3 647.6 -4.6Q632 0 613.4 0ZM576 -27H613.8Q624.1 -27 633.1 -29.6Q642.1 -32.1 649.2 -37Q656.3 -41.8 661.1 -49.1Q665.9 -56.3 667.7 -65.7Q668.4 -69.5 668.7 -71.7Q669 -73.9 669.1 -75.3Q669.2 -76.8 669.2 -77.9Q669.2 -88.1 664.1 -95Q659.1 -101.9 649.9 -105.4Q640.7 -109 628.4 -109H590.6Z"/><path fill="currentColor" transform="translate(133.6 332.1)" d="M-2.8 0 48.9 -77H70.6L95.3 0H74.9L70.6 -13.9H26.7L17.7 0ZM36.5 -28.8H66.2L61.1 -46.4Q60.8 -47.5 60.2 -49.7Q59.6 -52 59 -54.3Q58.5 -56.7 58 -58.6Q57.5 -60.4 57.4 -60.9H56.4Q55.2 -58.7 53.5 -55.9Q51.9 -53.1 50.3 -50.5Q48.8 -47.8 47.8 -46.3ZM101.2 0 114.8 -77H193.6L191 -61.7H131.5L128.8 -46.6H181.4L178.7 -31.5H126.1L123.3 -15.3H183.6L181 0ZM191.4 0 205 -77H264Q272.2 -77 277.4 -74.3Q282.6 -71.6 285.1 -67.1Q287.6 -62.5 287.6 -56.9Q287.6 -51.1 285.6 -45.8Q283.6 -40.5 279.5 -36.3Q275.4 -32.1 269.1 -29.6L279.7 0H259L250.1 -26.7H215.4L210.7 0ZM218.1 -41.9H254.7Q258.3 -41.9 261.2 -43.5Q264.1 -45 265.7 -47.7Q267.4 -50.4 267.4 -54Q267.4 -57.7 265.2 -59.7Q262.9 -61.7 258.7 -61.7H221.6ZM395.4 0 408.9 -77H467.7Q474 -77 478.7 -75.1Q483.4 -73.2 486.1 -69.5Q488.7 -65.8 488.7 -60.5Q488.7 -55.2 486.4 -51.1Q484 -46.9 480.3 -44.2Q476.6 -41.5 472.3 -40.3L472.3 -39.8Q477.6 -38.6 480.9 -34.7Q484.3 -30.8 484.3 -24.4Q484.3 -16.3 480.5 -10.9Q476.8 -5.4 470.8 -2.7Q464.7 0 457.9 0ZM417.3 -15H454Q456.8 -15 459.3 -16.1Q461.7 -17.3 463.2 -19.5Q464.7 -21.8 464.7 -25.4Q464.7 -28.3 462.7 -30.1Q460.7 -31.9 456.5 -31.9H420.4ZM422.8 -46.3H457.5Q460 -46.3 461.9 -47Q463.9 -47.7 465.3 -49.1Q466.6 -50.4 467.4 -52.2Q468.2 -54 468.2 -56Q468.2 -59 466.2 -60.6Q464.3 -62.2 460.9 -62.2H425.7ZM489.8 0 503.3 -77H522.7L509.1 0ZM569.3 1.3Q547.4 1.3 536.5 -6.7Q525.6 -14.6 525.6 -29.9Q525.6 -37.9 527.5 -44.7Q529.5 -51.5 532.9 -56.9Q537.2 -63.9 543.9 -68.7Q550.6 -73.4 559.4 -75.9Q568.2 -78.3 578.8 -78.3Q591.4 -78.3 600.6 -75.1Q609.9 -72 615 -66.1Q620.1 -60.2 620.1 -51.9Q620.1 -50.7 620 -49.4Q619.9 -48.1 619.7 -46.8H600.8Q600.9 -47.4 600.9 -48.1Q601 -48.8 601 -49.3Q601 -53.8 598.1 -56.8Q595.3 -59.9 590.1 -61.5Q585 -63 578 -63Q571.5 -63 566.2 -61.4Q560.9 -59.8 556.8 -56.8Q552.7 -53.7 550.1 -49.5Q547.5 -45.3 546.5 -40Q546.2 -38.3 546 -37.2Q545.8 -36 545.7 -35.2Q545.7 -34.3 545.6 -33.7Q545.5 -33.1 545.5 -32.5Q545.5 -26.7 548.3 -22.5Q551.1 -18.3 556.4 -16.1Q561.7 -14 569.3 -14Q577.4 -14 583.6 -15.8Q589.8 -17.6 593.6 -21.2Q597.5 -24.8 598.3 -29.9H616.8Q615.2 -20.3 608.9 -13.3Q602.5 -6.3 592.3 -2.5Q582.2 1.3 569.3 1.3ZM662.4 1.3Q653.7 1.3 646.2 0.4Q638.7 -0.5 633 -2.7Q627.4 -4.9 624.2 -9Q621 -13 621 -19.1Q621 -20.5 621.3 -22.2Q621.5 -23.8 621.9 -25.2H640.9Q640.7 -24.5 640.4 -23.6Q640.2 -22.6 640.2 -21.7Q640.2 -18.7 642.9 -16.9Q645.6 -15.1 650.5 -14.3Q655.4 -13.5 661.9 -13.5Q665.7 -13.5 669.9 -13.8Q674 -14.2 677.5 -15.2Q681.1 -16.1 683.3 -17.9Q685.5 -19.6 685.5 -22.2Q685.5 -24.5 683.2 -25.9Q680.9 -27.4 677.1 -28.3Q673.3 -29.2 668.7 -30Q664.1 -30.7 659.4 -31.6Q653.9 -32.5 648.4 -34Q643 -35.4 638.5 -37.7Q634.1 -39.9 631.4 -43.5Q628.8 -47.1 628.8 -52.5Q628.8 -58.9 631.8 -63.7Q634.8 -68.6 640.4 -71.8Q646 -75 653.8 -76.7Q661.6 -78.3 671.2 -78.3Q680.4 -78.3 687.4 -77.1Q694.4 -75.8 699.1 -73.4Q703.9 -71 706.3 -67.5Q708.8 -63.9 708.8 -59.4Q708.8 -58.6 708.6 -57.3Q708.5 -56.1 708.1 -54.1H689.3Q689.5 -54.9 689.6 -55.4Q689.6 -56 689.6 -56.1Q689.6 -59.5 684.8 -61.6Q679.9 -63.7 671.9 -63.7Q664 -63.7 658.9 -62.7Q653.9 -61.6 651.5 -59.9Q649.2 -58.1 649.2 -55.9Q649.2 -53.7 651.6 -52.4Q653.9 -51.1 657.9 -50.2Q661.9 -49.3 666.9 -48.6Q671.9 -48 677.2 -47Q682.6 -46.1 687.7 -44.7Q692.8 -43.3 697 -41Q701.2 -38.7 703.6 -35.2Q706.1 -31.7 706.1 -26.6Q706.1 -19 702.6 -13.6Q699.2 -8.3 693.2 -5Q687.1 -1.7 679.2 -0.2Q671.3 1.3 662.4 1.3Z"/><filter id="haq" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter><g transform="translate(475.2 293.6) skewX(-9.6) translate(-475.2 -293.6)"><path fill="#ff5a00" fill-rule="evenodd" filter="url(#haq)" d="M412.3 293.6a62.9 49.4 0 1 0 125.7 0a62.9 49.4 0 1 0 -125.7 0zM451.3 288.7a37.7 29.6 0 1 0 75.4 0a37.7 29.6 0 1 0 -75.4 0z"/></g></svg></h1>
+    <a href="/">‹ Volver al plan</a>
+  </div>
+
+  <section id="home">
+    <button class="warn" id="resume" type="button" hidden></button>
+    <div class="card">
+      <span class="lbl">Sesión de hoy</span>
+      <select id="ses" aria-label="Sesión"></select>
+      <div class="ses-head"><div class="big" id="sbig"></div><svg class="dd" viewBox="-18 -4 146 128" aria-hidden="true"><g class="ln"><path d="M12 90 L13 58 Q22 51 30 62 Q36 67 42 58 L48 41 L57 46 L85 72 Q105 76 110 90 Z"/><path d="M9 90 L112 90 Q115 103 100 103 L20 103 Q7 103 9 90 Z"/><path d="M60 58 L67 49 M68 65 L75 56 M76 71 L83 63"/><path d="M13 70 Q22 72 26 82"/></g><path class="or" d="M46 64 L33 80 L42 80 L36 92 L54 75 L45 75 Z"/><path class="ac" d="M-12 62 H2 M-16 74 H0 M-10 86 H1"/><path class="ln" d="M96 40 l0 -10 M91 35 l10 0 M104 52 l0 -6 M101 49 l6 0"/></svg></div>
+      <ol class="list" id="splan"></ol>
+    </div>
+    <div class="card">
+      <span class="lbl">Sonido</span>
+      <div class="modes" id="modes">
+        <label><input type="radio" name="mode" value="mix"><div><b>Con mi música</b><span>La voz y los pitidos suenan encima de Spotify. Necesita la pantalla encendida y el teléfono sin modo silencio.</span></div></label>
+        <label><input type="radio" name="mode" value="track"><div><b>Solo la guía</b><span>Una pista de audio completa. Pausa tu música, pero es la más confiable y sigue con la pantalla bloqueada.</span></div></label>
+      </div>
+      <div class="row">
+        <button class="btn" id="test" type="button">Probar sonido</button>
+        <span class="note" id="apre"></span>
+      </div>
+      <p class="note" id="thint">Pon tu música en Spotify, regresa aquí y toca «Probar sonido». Si la música se detiene, cambia de modo.</p>
+    </div>
+    <div class="card">
+      <span class="lbl">GPS</span>
+      <div class="row">
+        <button class="btn" id="gpsbtn" type="button">Activar ubicación</button>
+        <span class="gps" id="gpsst">Sin activar</span>
+      </div>
+      <p class="note">Actívalo al aire libre un minuto antes de salir para que agarre señal. La distancia se mide mientras esta página esté al frente; si cambias de app un momento, ese tramo se calcula en línea recta.</p>
+    </div>
+    <button class="go" id="start" type="button">Iniciar carrera</button>
+    <div class="card" id="histcard" hidden>
+      <span class="lbl">Carreras guardadas en este teléfono</span>
+      <ul class="list hist" id="hist"></ul>
+    </div>
+  </section>
+
+  <section id="run" hidden>
+    <div class="live" id="live" data-k="easy">
+      <div class="row" style="justify-content: space-between"><span class="lbl" id="rname"></span><span class="gps" id="rgps"></span></div>
+      <div class="phase" id="phase" aria-live="polite"></div>
+      <div class="sub" id="psub"></div>
+      <span class="lbl" id="clbl">Faltan</span>
+      <div class="clock" id="clock" role="timer">0:00</div>
+      <div class="bar"><i id="fill"></i></div>
+      <p class="next" id="next"></p>
+    </div>
+    <div class="stats">
+      <div class="stat wide"><span class="v" id="dist">0.00</span><span class="u">kilómetros</span></div>
+      <div class="stat"><span class="v" id="pnow">–:––</span><span class="u">ritmo ahora /km</span></div>
+      <div class="stat"><span class="v" id="pavg">–:––</span><span class="u">ritmo medio /km</span></div>
+      <div class="stat"><span class="v" id="ttot">0:00</span><span class="u">tiempo total</span></div>
+      <div class="stat"><span class="v" id="lastkm">–:––</span><span class="u" id="lastkmu">último km</span></div>
+    </div>
+    <button class="warn" id="awarn" type="button" hidden>Sonido bloqueado. Toca aquí para activarlo.</button>
+    <div class="row" id="rbtns"></div>
+    <ol class="list" id="rlist"></ol>
+    <p class="note" id="rnote"></p>
+  </section>
+
+  <section id="sum" hidden>
+    <p class="note" id="sacct" hidden></p>
+    <div class="card done">
+      <span class="lbl" id="sname"></span>
+      <div class="v" id="sdist"></div>
+      <div class="trio">
+        <div><b id="stime"></b><span>tiempo</span></div>
+        <div><b id="space"></b><span>ritmo /km</span></div>
+        <div><b id="smin"></b><span>min para el plan</span></div>
+      </div>
+      <p class="note" id="sest"></p>
+    </div>
+    <div class="card">
+      <span class="lbl">Parciales</span>
+      <ol class="list" id="ssplits"></ol>
+    </div>
+    <div class="card">
+      <span class="lbl">Para pasarlo al plan</span>
+      <textarea id="stext" readonly></textarea>
+      <div class="row">
+        <button class="btn primary" id="copy" type="button">Copiar resumen</button>
+        <span class="note" id="copied"></span>
+      </div>
+      <p class="note">En el plan anota el tiempo y la distancia, o pega este resumen en el chat con Claude y él lo registra.</p>
+    </div>
+    <button class="btn" id="back" type="button">Volver al inicio</button>
+  </section>
+</main>
+<script src="/js/supabase.js"></script>
+<script src="/js/cuenta.js" data-gate="off"></script>
+<script>
+(function () {
+  "use strict";
+  /* One run = a list of segments. A segment is a block of timed phases that shares one audio
+     schedule (and one pre-rendered track), or a 400 m rep the runner closes by hand, or a free
+     run with no plan. A "clock" drives each timed segment: either the <audio> track itself
+     (mode "track") or the wall clock with voice clips and tones queued on Web Audio (mode
+     "mix", which lets other apps' music keep playing). GPS distance is accumulated separately
+     and stamped with the run's own elapsed time, so pauses never count. */
+  var SCHED = {"w1-mar":[[0,"@easy"],[1.0,"intro_t30"],[60,"ritmo"],[210,"p03"],[475,"p05"],[600,"llevas10"],[740,"p07"],[900.0,"mitad"],[1005,"p14"],[1200,"llevas20"],[1270,"p27"],[1500,"faltan5"],[1630,"p30"],[1740,"@min"],[1740.9,"falta1"],[1797,"@beep"],[1798,"@beep"],[1799,"@beep"],[1800,"@done"],[1801.4,"fin"]],"w1-jue":[[0,"@easy"],[1.0,"intro_j40"],[60,"ritmo"],[210,"p01"],[475,"p02"],[600,"llevas10"],[740,"p05"],[1005,"p07"],[1200.0,"mitad"],[1270,"p10"],[1535,"p12"],[1800,"llevas30"],[1830,"p15"],[2100,"faltan5"],[2340,"@min"],[2340.9,"falta1_rectas"],[2397,"@beep"],[2398,"@beep"],[2399,"@beep"],[2400,"@fast"],[2400.85,"recta1"],[2417,"@beep"],[2418,"@beep"],[2419,"@beep"],[2420,"@easy"],[2420.9,"suave"],[2485.5,"prep"],[2492,"@beep"],[2493,"@beep"],[2494,"@beep"],[2495,"@fast"],[2495.85,"recta2"],[2512,"@beep"],[2513,"@beep"],[2514,"@beep"],[2515,"@easy"],[2515.9,"suave"],[2580.5,"prep"],[2587,"@beep"],[2588,"@beep"],[2589,"@beep"],[2590,"@fast"],[2590.85,"recta3"],[2607,"@beep"],[2608,"@beep"],[2609,"@beep"],[2610,"@easy"],[2610.9,"suave"],[2675.5,"prep"],[2682,"@beep"],[2683,"@beep"],[2684,"@beep"],[2685,"@fast"],[2685.85,"recta4"],[2702,"@beep"],[2703,"@beep"],[2704,"@beep"],[2705,"@easy"],[2705.9,"suave"],[2770.5,"prep"],[2777,"@beep"],[2778,"@beep"],[2779,"@beep"],[2780,"@fast"],[2780.85,"recta5"],[2797,"@beep"],[2798,"@beep"],[2799,"@beep"],[2800,"@easy"],[2800.9,"suave"],[2865.5,"prep"],[2872,"@beep"],[2873,"@beep"],[2874,"@beep"],[2875,"@fast"],[2875.85,"recta6"],[2892,"@beep"],[2893,"@beep"],[2894,"@beep"],[2895,"@done"],[2896.4,"fin"]],"w2-mar":[[0,"@easy"],[1.0,"intro_t35"],[60,"ritmo"],[210,"p01"],[475,"p04"],[600,"llevas10"],[740,"p07"],[1005,"p09"],[1050.0,"mitad"],[1200,"llevas20"],[1270,"p12"],[1535,"p15"],[1800,"faltan5"],[1930,"p30"],[2040,"@min"],[2040.9,"falta1"],[2097,"@beep"],[2098,"@beep"],[2099,"@beep"],[2100,"@done"],[2101.4,"fin"]],"w2-jue":[[0,"@easy"],[1.0,"intro_j45"],[60,"ritmo"],[210,"p02"],[475,"p05"],[600,"llevas10"],[740,"p08"],[1005,"p10"],[1200,"llevas20"],[1270,"p13"],[1350.0,"mitad"],[1535,"p18"],[1800,"llevas30"],[1830,"p21"],[2065,"p24"],[2330,"p28"],[2400,"faltan5"],[2640,"@min"],[2640.9,"falta1_rectas"],[2697,"@beep"],[2698,"@beep"],[2699,"@beep"],[2700,"@fast"],[2700.85,"recta1"],[2717,"@beep"],[2718,"@beep"],[2719,"@beep"],[2720,"@easy"],[2720.9,"suave"],[2785.5,"prep"],[2792,"@beep"],[2793,"@beep"],[2794,"@beep"],[2795,"@fast"],[2795.85,"recta2"],[2812,"@beep"],[2813,"@beep"],[2814,"@beep"],[2815,"@easy"],[2815.9,"suave"],[2880.5,"prep"],[2887,"@beep"],[2888,"@beep"],[2889,"@beep"],[2890,"@fast"],[2890.85,"recta3"],[2907,"@beep"],[2908,"@beep"],[2909,"@beep"],[2910,"@easy"],[2910.9,"suave"],[2975.5,"prep"],[2982,"@beep"],[2983,"@beep"],[2984,"@beep"],[2985,"@fast"],[2985.85,"recta4"],[3002,"@beep"],[3003,"@beep"],[3004,"@beep"],[3005,"@easy"],[3005.9,"suave"],[3070.5,"prep"],[3077,"@beep"],[3078,"@beep"],[3079,"@beep"],[3080,"@fast"],[3080.85,"recta5"],[3097,"@beep"],[3098,"@beep"],[3099,"@beep"],[3100,"@easy"],[3100.9,"suave"],[3165.5,"prep"],[3172,"@beep"],[3173,"@beep"],[3174,"@beep"],[3175,"@fast"],[3175.85,"recta6"],[3192,"@beep"],[3193,"@beep"],[3194,"@beep"],[3195,"@done"],[3196.4,"fin"]],"w3-mar":[[0,"@easy"],[1.0,"intro_t35"],[60,"ritmo"],[210,"p03"],[475,"p06"],[600,"llevas10"],[740,"p11"],[1005,"p14"],[1050.0,"mitad"],[1200,"llevas20"],[1270,"p19"],[1535,"p22"],[1800,"faltan5"],[1930,"p30"],[2040,"@min"],[2040.9,"falta1"],[2097,"@beep"],[2098,"@beep"],[2099,"@beep"],[2100,"@done"],[2101.4,"fin"]],"w4-mar":[[0,"@easy"],[1.0,"intro_t30"],[60,"ritmo"],[210,"p17"],[475,"p25"],[600,"llevas10"],[740,"p29"],[900.0,"mitad"],[1005,"p21"],[1200,"llevas20"],[1270,"p24"],[1500,"faltan5"],[1630,"p30"],[1740,"@min"],[1740.9,"falta1"],[1797,"@beep"],[1798,"@beep"],[1799,"@beep"],[1800,"@done"],[1801.4,"fin"]],"w3-jue-warm":[[0,"@easy"],[1.0,"intro_400"],[60,"ritmo"],[200,"p16"],[400,"p20"],[600,"llevas10"],[630,"p26"],[840,"@min"],[840.9,"falta1_400"],[897,"@beep"],[898,"@beep"],[899,"@beep"],[900,"@fast"],[900.85,"q1"]],"rec1":[[0,"@easy"],[0.9,"rec400"],[80.5,"prep"],[87,"@beep"],[88,"@beep"],[89,"@beep"],[90,"@fast"],[90.85,"q2"]],"rec2":[[0,"@easy"],[0.9,"rec400"],[80.5,"prep"],[87,"@beep"],[88,"@beep"],[89,"@beep"],[90,"@fast"],[90.85,"q3"]],"rec3":[[0,"@easy"],[0.9,"rec400"],[80.5,"prep"],[87,"@beep"],[88,"@beep"],[89,"@beep"],[90,"@fast"],[90.85,"q4"]],"rec4":[[0,"@easy"],[0.9,"rec400"],[80.5,"prep"],[87,"@beep"],[88,"@beep"],[89,"@beep"],[90,"@fast"],[90.85,"q5"]],"rec5":[[0,"@easy"],[0.9,"rec400"],[80.5,"prep"],[87,"@beep"],[88,"@beep"],[89,"@beep"],[90,"@fast"],[90.85,"q6"]],"w3-jue-cool":[[0,"@easy"],[0.9,"cierre"],[180,"p23"],[300,"faltan5"],[420,"p27"],[540,"@min"],[540.9,"falta1"],[597,"@beep"],[598,"@beep"],[599,"@beep"],[600,"@done"],[601.4,"fin"]],"prueba":[[0,"@easy"],[1.0,"test1"],[17,"@beep"],[18,"@beep"],[19,"@beep"],[20,"@fast"],[21.0,"test2"]]};
+  var SES = [
+    { id: "w1-mar", f: "2026-12-01", name: "Carrera fácil", big: "30 min", run: { easy: 30 } },
+    { id: "w1-jue", f: "2026-12-03", name: "Carrera principal", big: "40 min + 6 rectas", run: { easy: 40, rectas: 6 } },
+    { id: "w2-mar", f: "2026-12-08", name: "Carrera fácil", big: "35 min", run: { easy: 35 } },
+    { id: "w2-jue", f: "2026-12-10", name: "Carrera principal", big: "45 min + 6 rectas", run: { easy: 45, rectas: 6 } },
+    { id: "w3-mar", f: "2026-12-15", name: "Carrera fácil", big: "35 min", run: { easy: 35 } },
+    { id: "w3-jue", f: "2026-12-17", name: "Carrera principal", big: "6×400 m en pista", run: { warm: 15, reps: 6, rec: 90, cool: 10 } },
+    { id: "w4-mar", f: "2026-12-22", name: "Carrera fácil", big: "30 min", run: { easy: 30 } },
+    { id: "libre", f: "", name: "Carrera libre", big: "Solo GPS", run: null }
+  ];
+  var BY = {};
+  SES.forEach(function (s) { BY[s.id] = s; });
+  var KEY = "carrera.v1";
+  var WD = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"], MO = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function mmss(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60 + 100).slice(1); }
+  function paceStr(spk) { return spk > 0 && isFinite(spk) && spk < 1800 ? mmss(spk) : "–:––"; }
+  function km(m) { return (m / 1000).toFixed(2); }
+  function lsGet(k) { try { return JSON.parse(window.localStorage.getItem(k)); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 101).slice(1) + "-" + String(d.getDate() + 100).slice(1); }
+  function fdate(f) { var p = f.split("-"), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); return WD[d.getDay()] + " " + d.getDate() + " " + MO[d.getMonth()]; }
+  function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  /* ---------- plan ---------- */
+  function runPlan(r) {
+    var P = [], i;
+    if (!r) return P;
+    if (r.warm) P.push({ n: "Trote suave para calentar", sub: "Suelto, sin prisa", s: r.warm * 60, k: "easy" });
+    if (r.easy) P.push({ n: "Trote fácil", sub: "De corrido, a ritmo de conversación", s: r.easy * 60, k: "easy" });
+    for (i = 1; i <= (r.rectas || 0); i++) {
+      P.push({ n: "Recta " + i + " de " + r.rectas, sub: "Rápida y suelta, 8 de 10", s: 20, k: "fast" });
+      if (i < r.rectas) P.push({ n: "Trote suave", sub: "Recupera para la recta " + (i + 1), s: 75, k: "rec" });
+    }
+    for (i = 1; i <= (r.reps || 0); i++) {
+      P.push({ n: "400 m · " + i + " de " + r.reps, sub: "Esfuerzo 8 de 10", s: 0, k: "fast", manual: true });
+      if (i < r.reps) P.push({ n: "Trote de recuperación", sub: "Recupera para el 400 número " + (i + 1), s: r.rec, k: "rec" });
+    }
+    if (r.cool) P.push({ n: "Trote suave para cerrar", sub: "Baja las pulsaciones", s: r.cool * 60, k: "easy" });
+    return P;
+  }
+  function runSegs(s) {
+    if (!s.run) return [{ free: true, ph: [{ n: "Carrera libre", sub: "Sin guía: solo tiempo y GPS", s: 0, k: "easy", g: 0 }] }];
+    var P = runPlan(s.run), segs = [], k = 0, g = 0;
+    if (!s.run.reps) {
+      var seg = { track: s.id, ph: P, dur: 0, st: [] };
+      P.forEach(function (p) { p.g = g++; seg.st.push(seg.dur); seg.dur += p.s; });
+      return [seg];
+    }
+    P.forEach(function (p, i) {
+      p.g = g++;
+      if (p.manual) segs.push({ manual: true, ph: [p] });
+      else segs.push({ track: i === 0 ? s.id + "-warm" : i === P.length - 1 ? s.id + "-cool" : "rec" + (++k), ph: [p], dur: p.s, st: [0] });
+    });
+    return segs;
+  }
+  function allPhases(segs) { var a = []; segs.forEach(function (x) { x.ph.forEach(function (p) { a.push(p); }); }); return a; }
+  function segFiles(segs) { return segs.filter(function (x) { return x.track; }).map(function (x) { return x.track; }); }
+
+  /* ---------- audio ---------- */
+  var A = new Audio();
+  A.preload = "auto";
+  A.addEventListener("loadedmetadata", function () { if (A._want != null && Math.abs(A.currentTime - A._want) > 0.75) { try { A.currentTime = A._want; } catch (e) {} } });
+  var blobs = {}, bLoad = {}, bufs = {}, fLoad = {}, AC = null, keep = null;
+  function setSession(t) { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} }
+  function ac() {
+    if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { AC = new C(); } catch (e) { return null; } }
+    if (AC.state !== "running") { try { var p = AC.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+    return AC;
+  }
+  function acOk() { return !!AC && AC.state === "running"; }
+  function keepOn() {
+    var a = ac();
+    if (!a || keep) return;
+    try { var o = a.createOscillator(), g = a.createGain(); o.frequency.value = 30; g.gain.value = 0.0008; o.connect(g); g.connect(a.destination); o.start(); keep = o; } catch (e) {}
+  }
+  function keepOff() { try { if (keep) { keep.stop(); keep.disconnect(); } } catch (e) {} keep = null; }
+  function loadBlob(f) {
+    if (blobs[f]) return Promise.resolve(blobs[f]);
+    if (bLoad[f]) return bLoad[f];
+    bLoad[f] = fetch("/audio/" + f + ".mp4").then(function (r) { if (!r.ok) throw new Error("http"); return r.blob(); }).then(function (b) {
+      blobs[f] = URL.createObjectURL(new Blob([b], { type: "audio/mp4" })); delete bLoad[f]; return blobs[f];
+    }, function (e) { delete bLoad[f]; throw e; });
+    return bLoad[f];
+  }
+  function loadBuf(n) {
+    if (bufs[n]) return Promise.resolve(bufs[n]);
+    if (fLoad[n]) return fLoad[n];
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return Promise.reject(new Error("no web audio"));
+    if (!AC) { try { AC = new C(); } catch (e) { return Promise.reject(e); } }
+    fLoad[n] = fetch("/clips/" + n + ".mp4").then(function (r) { if (!r.ok) throw new Error("http"); return r.arrayBuffer(); }).then(function (ab) {
+      return new Promise(function (res, rej) { AC.decodeAudioData(ab, res, rej); });
+    }).then(function (b) { bufs[n] = b; delete fLoad[n]; return b; }, function (e) { delete fLoad[n]; throw e; });
+    return fLoad[n];
+  }
+  function clipNames(files) {
+    var o = {};
+    files.forEach(function (f) { (SCHED[f] || []).forEach(function (e) { if (e[1].charAt(0) !== "@") o[e[1]] = 1; }); });
+    return Object.keys(o);
+  }
+  function tone(freq, dur, when, bag) {
+    var a = AC;
+    try {
+      var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + when;
+      o.type = "triangle"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.7, t + 0.012);
+      g.gain.setValueAtTime(0.7, t + dur - 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+      bag.push(o);
+    } catch (e) {}
+  }
+  function playLabel(lab, when, bag) {
+    if (lab === "@beep") tone(880, 0.2, when, bag);
+    else if (lab === "@min") { tone(660, 0.22, when, bag); tone(660, 0.22, when + 0.34, bag); }
+    else if (lab === "@fast") { tone(1175, 0.22, when, bag); tone(1175, 0.55, when + 0.28, bag); }
+    else if (lab === "@easy") tone(587, 0.75, when, bag);
+    else if (lab === "@done") { tone(784, 0.2, when, bag); tone(988, 0.2, when + 0.25, bag); tone(1175, 0.6, when + 0.5, bag); }
+    else if (bufs[lab]) {
+      try { var s = AC.createBufferSource(); s.buffer = bufs[lab]; s.connect(AC.destination); s.start(AC.currentTime + when); bag.push(s); } catch (e) {}
+    }
+  }
+  /* clock for a pre-rendered track: the audio element is the time source */
+  function trackClock(file, at, onErr) {
+    setSession("playback");
+    A._want = at || 0;
+    A.src = blobs[file] || "/audio/" + file + ".mp4";
+    try { A.currentTime = A._want; } catch (e) {}
+    var bad = false;
+    function go() { bad = false; var p; try { p = A.play(); } catch (e) { p = Promise.reject(e); } if (p && p.catch) p.catch(function () { bad = true; if (onErr) onErr(); }); }
+    go();
+    return {
+      kind: "track",
+      now: function () { return A.currentTime || 0; },
+      paused: function () { return A.paused; },
+      pause: function () { A.pause(); },
+      resume: go,
+      seek: function (t) { A._want = t; try { A.currentTime = t; } catch (e) {} },
+      stop: function () { A.pause(); },
+      check: function () {},
+      soundOk: function () { return !bad && !A.error; }
+    };
+  }
+  /* clock for "with my music": wall time, with every cue queued ahead on the audio clock */
+  function mixClock(file, at) {
+    var ev = (file && SCHED[file]) || [], base = Date.now() - (at || 0) * 1000, pausedT = null, nodes = [], wall0 = 0, ctx0 = 0, stale = true;
+    if (ev.length) { setSession("ambient"); keepOn(); }
+    function now() { return pausedT != null ? pausedT : (Date.now() - base) / 1000; }
+    function clear() { nodes.forEach(function (o) { try { o.stop(0); } catch (e) {} try { o.disconnect(); } catch (e) {} }); nodes = []; }
+    function schedule() {
+      clear();
+      if (!ev.length) { stale = false; return; }
+      var a = ac();
+      if (!a || a.state !== "running") { stale = true; return; }
+      stale = false; wall0 = Date.now(); ctx0 = a.currentTime;
+      if (pausedT != null) return;
+      var t = now();
+      ev.forEach(function (e) { var d = e[0] - t; if (d > -0.3) playLabel(e[1], Math.max(0.02, d), nodes); });
+    }
+    schedule();
+    return {
+      kind: "mix",
+      now: now,
+      paused: function () { return pausedT != null; },
+      pause: function () { pausedT = now(); clear(); },
+      resume: function () { if (pausedT != null) { base = Date.now() - pausedT * 1000; pausedT = null; } schedule(); },
+      seek: function (t) { if (pausedT != null) pausedT = t; else base = Date.now() - t * 1000; schedule(); },
+      stop: clear,
+      check: function () {
+        if (pausedT != null || !ev.length) return;
+        if (!acOk()) { stale = true; return; }
+        if (stale || Math.abs((AC.currentTime - ctx0) - (Date.now() - wall0) / 1000) > 0.5) schedule();
+      },
+      soundOk: function () { return !ev.length || acOk(); }
+    };
+  }
+
+  /* ---------- GPS ---------- */
+  var gps = { watch: null, state: "off", acc: null, fix: 0, last: null, dist: 0, est: 0, pts: [], splits: [], splitT: 0, rej: 0 };
+  function gpsReset() { gps.last = null; gps.dist = 0; gps.est = 0; gps.pts = []; gps.splits = []; gps.splitT = 0; gps.rej = 0; }
+  function hav(a, b) {
+    var R = 6371000, r = Math.PI / 180, dla = (b.la - a.la) * r, dlo = (b.lo - a.lo) * r;
+    var h = Math.sin(dla / 2) * Math.sin(dla / 2) + Math.cos(a.la * r) * Math.cos(b.la * r) * Math.sin(dlo / 2) * Math.sin(dlo / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function gpsStart() {
+    if (!navigator.geolocation) { gps.state = "none"; paintGps(); return; }
+    if (gps.watch != null) return;
+    gps.state = "wait";
+    paintGps();
+    gps.watch = navigator.geolocation.watchPosition(onPos, function (e) {
+      gps.state = e && e.code === 1 ? "denied" : gps.state === "on" ? "on" : "wait";
+      if (e && e.code === 1) gpsStop(true);
+      paintGps();
+    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  }
+  function gpsStop(keepState) {
+    if (gps.watch != null) { try { navigator.geolocation.clearWatch(gps.watch); } catch (e) {} }
+    gps.watch = null;
+    if (!keepState) gps.state = "off";
+  }
+  function onPos(p) {
+    var c = p.coords;
+    gps.state = "on"; gps.acc = c.accuracy; gps.fix = Date.now();
+    paintGps();
+    if (!st || st.done || isPaused()) return;
+    if (!(c.accuracy <= 35)) return;
+    var cur = { la: c.latitude, lo: c.longitude, ts: p.timestamp || Date.now(), acc: c.accuracy };
+    if (!gps.last) { gps.last = cur; gps.pts.push([total(), gps.dist]); return; }
+    var d = hav(gps.last, cur), dt = (cur.ts - gps.last.ts) / 1000;
+    if (!(dt > 0)) return;
+    var gap = dt > 12;                                   // page was in the background, or signal was lost
+    var noise = Math.max(4, Math.min(cur.acc, gps.last.acc) * 0.4);
+    if (d < noise) { if (gap) gps.last = cur; return; }  // not really moved yet
+    if (d / dt > 8.5) {                                  // faster than any runner: a bad fix
+      gps.rej++;
+      if (gap || gps.rej >= 5) { gps.last = cur; gps.rej = 0; }
+      return;
+    }
+    gps.rej = 0;
+    var T = total(), prev = gps.pts[gps.pts.length - 1] || [T, gps.dist];
+    gps.dist += d;
+    if (gap) gps.est += d;
+    while (gps.dist >= (gps.splits.length + 1) * 1000) {
+      var target = (gps.splits.length + 1) * 1000, fr = (target - prev[1]) / (gps.dist - prev[1]), tk = prev[0] + fr * (T - prev[0]);
+      gps.splits.push(Math.round(tk - gps.splitT));
+      gps.splitT = tk;
+    }
+    gps.last = cur;
+    gps.pts.push([T, gps.dist]);
+  }
+  function paceNow() {
+    var n = gps.pts.length;
+    if (n < 2 || Date.now() - gps.fix > 9000) return 0;
+    var end = gps.pts[n - 1], i = n - 2;
+    while (i > 0 && end[0] - gps.pts[i][0] < 30) i--;
+    var dd = end[1] - gps.pts[i][1], dtt = end[0] - gps.pts[i][0];
+    return dd > 25 && dtt > 8 ? dtt / dd * 1000 : 0;
+  }
+  function gpsText() {
+    if (gps.state === "none") return ["Este navegador no tiene GPS", "bad"];
+    if (gps.state === "denied") return ["Ubicación bloqueada: permítela en los ajustes del navegador", "bad"];
+    if (gps.state === "off") return ["Sin activar", ""];
+    if (gps.state === "wait" || gps.acc == null) return ["Buscando señal…", ""];
+    if (Date.now() - gps.fix > 12000) return ["Sin señal", "bad"];
+    return gps.acc <= 20 ? ["GPS ±" + Math.round(gps.acc) + " m", "ok"] : ["GPS débil ±" + Math.round(gps.acc) + " m", "bad"];
+  }
+  function paintGps() {
+    var t = gpsText();
+    ["gpsst", "rgps"].forEach(function (id) { var n = $(id); if (n) { n.textContent = t[0]; n.className = "gps" + (t[1] ? " " + t[1] : ""); } });
+    $("gpsbtn").hidden = gps.state !== "off" && gps.state !== "denied";
+  }
+
+  /* ---------- run engine ---------- */
+  var st = null, tickId = null, wl = null, pre = {};
+  var mode = lsGet(KEY + ".mode") === "track" ? "track" : "mix";
+  function wakeOn() {
+    try { if (!navigator.wakeLock || wl) return; navigator.wakeLock.request("screen").then(function (l) { wl = l; l.addEventListener("release", function () { wl = null; }); }, function () {}); } catch (e) {}
+  }
+  function wakeOff() { try { if (wl) wl.release(); } catch (e) {} wl = null; }
+  function seg() { return st.segs[st.si]; }
+  function segPos() {
+    var s = seg();
+    if (!s) return 0;
+    if (s.manual) return Math.max(0, ((st.mPaused || Date.now()) - st.m0) / 1000);
+    return st.clock ? st.clock.now() : 0;
+  }
+  function isPaused() {
+    var s = seg();
+    if (!s) return false;
+    return s.manual ? !!st.mPaused : !!(st.clock && st.clock.paused());
+  }
+  function total() { return st.acc + segPos(); }
+  function mark() { var s = seg(), ph = s.ph[s.manual || s.free ? 0 : st.pi]; st.marks.push({ g: ph.g, t: total(), d: gps.dist }); }
+  function startSeg(at) {
+    var s = seg();
+    if (st.clock) st.clock.stop();
+    st.clock = st.mode === "track" && !s.free ? trackClock(s.track, at, build) : mixClock(s.free ? null : s.track, at);
+  }
+  function save() {
+    if (!st || st.done) { lsSet(KEY + ".run", null); return; }
+    st.saved = Date.now();
+    lsSet(KEY + ".run", { ses: st.ses, mode: st.mode, si: st.si, t: segPos(), paused: isPaused(), acc: st.acc, laps: st.laps, m0: st.m0, mPaused: st.mPaused, marks: st.marks,
+      gps: { dist: gps.dist, est: gps.est, splits: gps.splits, splitT: gps.splitT, last: gps.last }, ts: Date.now() });
+  }
+  function begin(s, saved) {
+    if (testClock) { testClock.stop(); testClock = null; }
+    st = { ses: s.id, mode: mode, segs: runSegs(s), si: 0, pi: 0, acc: 0, laps: [], m0: 0, mPaused: 0, clock: null, done: false, marks: [], saved: 0 };
+    gpsReset();
+    var at = 0;
+    if (saved) {
+      st.mode = saved.mode === "track" ? "track" : "mix";
+      st.si = Math.min(saved.si || 0, st.segs.length - 1); st.acc = saved.acc || 0; st.laps = saved.laps || []; st.m0 = saved.m0 || Date.now(); st.mPaused = saved.mPaused || 0; st.marks = saved.marks || [];
+      var g = saved.gps || {};
+      gps.dist = g.dist || 0; gps.est = g.est || 0; gps.splits = g.splits || []; gps.splitT = g.splitT || 0; gps.last = g.last || null;
+      var away = saved.paused ? 0 : Math.min(900, Math.max(0, (Date.now() - saved.ts) / 1000)), sg = seg();
+      at = (saved.t || 0) + away;                         // the runner kept moving while the page was gone
+      if (sg.manual) at = 0; else if (!sg.free && at > sg.dur - 0.5) at = Math.max(0, sg.dur - 0.5);
+      if (!sg.manual && !sg.free) { while (st.pi + 1 < sg.st.length && at >= sg.st[st.pi + 1]) st.pi++; }
+    }
+    if (!seg().manual) startSeg(at);
+    if (!saved) mark();
+    gpsStart();
+    wakeOn();
+    if (tickId) clearInterval(tickId);
+    tickId = setInterval(tick, 250);
+    show("run");
+    save();
+    build();
+  }
+  function tick() {
+    if (!st || st.done) return;
+    var s = seg();
+    if (!s.manual && !s.free) {
+      var t = st.clock.now();
+      if (!st.clock.paused() && t >= s.dur - 0.05) { segEnd(t - s.dur); return; }
+      var pi = 0;
+      while (pi + 1 < s.st.length && t >= s.st[pi + 1]) pi++;
+      if (pi !== st.pi) { st.pi = pi; mark(); buzz([450, 150, 450]); save(); build(); return; }
+    }
+    if (st.clock) st.clock.check();
+    if (Date.now() - st.saved > 4000) save();
+    paint();
+  }
+  function segEnd(over) {
+    st.acc += seg().dur;
+    st.si++; st.pi = 0;
+    buzz([450, 150, 450]);
+    if (!seg()) { finish(false); return; }
+    st.m0 = Date.now() - Math.max(0, over || 0) * 1000;
+    st.mPaused = 0;
+    mark(); save(); build();
+  }
+  function lap() {
+    var s = seg();
+    if (!s || !s.manual) return;
+    var e = segPos(), m = st.marks[st.marks.length - 1];
+    st.laps.push({ t: Math.round(e), d: Math.round(gps.dist - (m ? m.d : gps.dist)) });
+    st.acc += e; st.si++; st.pi = 0; st.mPaused = 0;
+    if (!seg()) { finish(false); return; }
+    startSeg(0);
+    mark(); save(); build();
+  }
+  function skip() {
+    var s = seg();
+    if (!s || s.manual || s.free) return;
+    if (st.pi + 1 < s.ph.length) { st.clock.seek(s.st[st.pi + 1]); st.pi++; mark(); save(); build(); return; }
+    st.acc += st.clock.now();
+    st.clock.stop();
+    st.si++; st.pi = 0;
+    if (!seg()) { finish(false, true); return; }
+    st.m0 = Date.now(); st.mPaused = 0;
+    mark(); save(); build();
+  }
+  function pause() {
+    var s = seg();
+    if (s.manual) st.mPaused = Date.now(); else st.clock.pause();
+    save(); build();
+  }
+  function resume() {
+    var s = seg();
+    if (s.manual) { if (st.mPaused) { st.m0 += Date.now() - st.mPaused; st.mPaused = 0; } } else st.clock.resume();
+    gps.last = null;                                     // do not count the distance walked while paused
+    wakeOn(); save(); build();
+  }
+  /* early: stopped by hand. cut: the clock was already stopped by a skip. */
+  function finish(early, cut) {
+    if (early) { st.acc += segPos(); if (st.clock) st.clock.stop(); }
+    else if (!cut && st.clock) { var c = st.clock; setTimeout(function () { if (!st || st.done) { c.stop(); keepOff(); } }, 14000); }
+    st.done = true;
+    if (tickId) clearInterval(tickId);
+    tickId = null;
+    gpsStop();
+    wakeOff();
+    if (early || cut) keepOff();
+    var s = BY[st.ses], T = Math.round(st.acc), ph = allPhases(st.segs);
+    var rec = { ses: s.id, name: s.name, big: s.big, f: today(), t: T, d: Math.round(gps.dist), est: Math.round(gps.est), splits: gps.splits.slice(), rest: Math.round(T - gps.splitT), laps: st.laps, fast: [] };
+    st.marks.forEach(function (m, i) {
+      var p = ph[m.g], nx = st.marks[i + 1];
+      if (p && p.k === "fast" && !p.manual) rec.fast.push({ n: p.n, t: Math.round((nx ? nx.t : st.acc) - m.t), d: Math.round((nx ? nx.d : gps.dist) - m.d) });
+    });
+    var hist = lsGet(KEY + ".hist") || [];
+    hist.unshift(rec);
+    lsSet(KEY + ".hist", hist.slice(0, 80));
+    lsSet(KEY + ".run", null);
+    summary(rec);
+    saveAcct(rec);
+  }
+  /* the plan and this screen share the account: a finished run lands in the plan as done */
+  function saveAcct(rec) {
+    var n = $("sacct");
+    function say(t, bad) { n.textContent = t; n.className = "note" + (bad ? " bad" : " ok"); n.hidden = !t; }
+    var C = window.haCuenta;
+    if (!C) { say(""); return; }
+    C.whenChecked().then(function (ok) {
+      if (!ok) { say("Entra a tu cuenta en el plan para que tus carreras se guarden solas.", true); return; }
+      var db = C.db, base = "data/users/x/plan/", jobs = [];
+      if (rec.ses !== "libre" && BY[rec.ses]) {
+        if (rec.d < 60) { say("Sin distancia por GPS no se guardó en el plan; anótala ahí a mano.", true); return; }
+        var s = BY[rec.ses], wk = rec.ses.split("-")[0];
+        var doc = { ses: rec.ses, fecha: s.f, min: Math.round(rec.t / 6) / 10, km: Math.round(rec.d / 10) / 100, gps: true };
+        if (rec.laps && rec.laps.length) doc.v400 = rec.laps.map(function (l) { return l.t; });
+        jobs.push(db.doc(base + "carreras/" + rec.ses).set(doc));
+        jobs.push(db.doc(base + "dias/" + rec.ses).set({ hecho: true, fecha: s.f, semana: wk, tipo: "carrera" }));
+      } else {
+        var ts = Date.now();
+        jobs.push(db.doc(base + "libres/" + rec.f + "-" + ts.toString(36)).set({ tipo: "carrera", fecha: rec.f, ts: ts, seg: rec.t, km: Math.round(rec.d / 10) / 100, gps: true }));
+      }
+      say("Guardando en tu plan…");
+      Promise.all(jobs).then(function () { say("Guardada en tu plan ✓"); }, function () { say("No se pudo guardar en tu plan. Revisa tu conexión y anótala ahí.", true); });
+    });
+  }
+
+  /* ---------- screens ---------- */
+  function show(id) { ["home", "run", "sum"].forEach(function (x) { $(x).hidden = x !== id; }); window.scrollTo(0, 0); }
+  function confirmBtn(label, fn) {
+    var b = el("button", "btn", label), t = null;
+    b.type = "button";
+    b.addEventListener("click", function () {
+      if (t) { clearTimeout(t); t = null; fn(); return; }
+      b.textContent = "Toca otra vez"; b.classList.add("arm");
+      t = setTimeout(function () { t = null; b.textContent = label; b.classList.remove("arm"); }, 3000);
+    });
+    return b;
+  }
+  function plainBtn(cls, label, fn) { var b = el("button", cls, label); b.type = "button"; b.addEventListener("click", fn); return b; }
+  function phaseList(node, plan, cur) {
+    node.textContent = "";
+    plan.forEach(function (p, i) {
+      var li = el("li", p.k + (i < cur ? " was" : i === cur ? " now" : ""));
+      li.appendChild(el("span", "", (i === cur ? "▶ " : i < cur ? "✓ " : "") + p.n));
+      li.appendChild(el("b", "", p.manual ? "tú marcas" : mmss(p.s)));
+      node.appendChild(li);
+    });
+    node.hidden = plan.length < 2;
+  }
+  function build() {
+    if (!st || st.done) return;
+    var s = seg(), plan = allPhases(st.segs), ph = s.ph[s.manual || s.free ? 0 : st.pi], next = plan[ph.g + 1], paused = isPaused(), ses = BY[st.ses];
+    $("live").dataset.k = paused ? "pause" : ph.k;
+    $("rname").textContent = ses.name + (ses.run ? " · " + ses.big : "");
+    $("phase").textContent = paused ? "En pausa" : ph.n;
+    $("psub").textContent = s.free ? ph.sub : (paused ? ph.n + " · " : "") + "Fase " + (ph.g + 1) + " de " + plan.length + " · " + ph.sub;
+    $("clbl").textContent = s.manual || s.free ? "Llevas" : "Faltan";
+    $("fill").parentNode.hidden = !!(s.manual || s.free);
+    $("next").textContent = s.free ? "" : next ? "Sigue: " + next.n + (next.manual ? "" : " · " + mmss(next.s)) : "Es la última fase.";
+    var b = $("rbtns");
+    b.textContent = "";
+    if (paused) b.appendChild(plainBtn("go", "Seguir", resume));
+    else {
+      if (s.manual) b.appendChild(plainBtn("go", "Terminé el 400", lap));
+      b.appendChild(plainBtn("btn", "Pausa", pause));
+      if (!s.manual && !s.free) b.appendChild(confirmBtn("Saltar fase", skip));
+    }
+    b.appendChild(confirmBtn("Terminar", function () { finish(true); }));
+    phaseList($("rlist"), s.free ? [] : plan, ph.g);
+    $("rnote").textContent = st.mode === "track" && !s.free ? "Modo «Solo la guía»: el audio sigue aunque bloquees la pantalla, pero el GPS solo mide con esta página al frente." : "Deja esta página al frente y la pantalla encendida. Cambia de canción desde los audífonos o la barra de notificaciones para no salirte.";
+    paint();
+  }
+  function paint() {
+    if (!st || st.done) return;
+    var s = seg(), t = segPos(), ph = s.ph[s.manual || s.free ? 0 : st.pi], T = st.acc + t;
+    if (s.manual || s.free) $("clock").textContent = mmss(Math.floor(t));
+    else { var inPh = t - s.st[st.pi]; $("clock").textContent = mmss(Math.ceil(Math.max(0, ph.s - inPh))); $("fill").style.width = Math.min(100, inPh / ph.s * 100).toFixed(1) + "%"; }
+    $("ttot").textContent = mmss(Math.floor(T));
+    $("dist").textContent = km(gps.dist);
+    $("pnow").textContent = paceStr(paceNow());
+    $("pavg").textContent = paceStr(gps.dist > 60 ? T / gps.dist * 1000 : 0);
+    var n = gps.splits.length;
+    $("lastkm").textContent = n ? mmss(gps.splits[n - 1]) : "–:––";
+    $("lastkmu").textContent = n ? "km " + n : "último km";
+    var w = $("awarn"), bad = st.clock && !s.manual && !isPaused() && !st.clock.soundOk();
+    w.hidden = !bad;
+    w.textContent = st.mode === "track" ? "El audio no arrancó. Toca aquí para intentarlo otra vez." : "Sonido bloqueado. Toca aquí para activarlo.";
+    paintGps();
+  }
+  function summary(rec) {
+    $("sname").textContent = rec.name + " · " + fdate(rec.f) + (rec.big && rec.ses !== "libre" ? " · " + rec.big : "");
+    $("sdist").textContent = km(rec.d) + " km";
+    $("stime").textContent = mmss(rec.t);
+    var pk = rec.d > 60 ? rec.t / rec.d * 1000 : 0;
+    $("space").textContent = paceStr(pk);
+    $("smin").textContent = String(Math.round(rec.t / 6) / 10);
+    $("sest").textContent = rec.d < 60 ? "No hubo señal de GPS suficiente: solo quedó el tiempo." : rec.est > 30 ? "Incluye " + rec.est + " m calculados en línea recta, de ratos con la página en segundo plano o sin señal." : "";
+    var ol = $("ssplits"), lines = [];
+    ol.textContent = "";
+    function row(a, b) { var li = el("li"); li.appendChild(el("span", "", a)); li.appendChild(el("b", "", b)); ol.appendChild(li); }
+    rec.splits.forEach(function (sp, i) { row("Km " + (i + 1), mmss(sp)); lines.push("km " + (i + 1) + " " + mmss(sp)); });
+    var restD = rec.d - rec.splits.length * 1000;
+    if (restD > 50 && rec.splits.length) { row((restD / 1000).toFixed(2) + " km finales", mmss(rec.rest) + " (" + paceStr(rec.rest / restD * 1000) + " /km)"); }
+    (rec.fast || []).forEach(function (f) { row(f.n, mmss(f.t) + (f.d > 5 ? " · " + f.d + " m" : "")); });
+    (rec.laps || []).forEach(function (l, i) { row("400 m · " + (i + 1), mmss(l.t) + (l.d > 5 ? " · " + l.d + " m por GPS" : "")); });
+    if (!ol.children.length) row("Sin parciales", "–");
+    var txt = "Carrera " + fdate(rec.f) + " (" + rec.name + (rec.ses !== "libre" ? ", " + rec.big : "") + ")\n" +
+      "Tiempo: " + (Math.round(rec.t / 6) / 10) + " min (" + mmss(rec.t) + ")\nDistancia: " + km(rec.d) + " km\nRitmo: " + paceStr(pk) + " min/km";
+    if (lines.length) txt += "\nParciales: " + lines.join(", ");
+    if (rec.laps && rec.laps.length) txt += "\n400 m: " + rec.laps.map(function (l) { return mmss(l.t); }).join(", ");
+    if (rec.fast && rec.fast.length) txt += "\nRectas: " + rec.fast.map(function (f) { return f.d + " m"; }).join(", ");
+    $("stext").value = txt;
+    $("copied").textContent = "";
+    show("sum");
+  }
+  function renderHist() {
+    var hist = lsGet(KEY + ".hist") || [], ul = $("hist");
+    $("histcard").hidden = !hist.length;
+    ul.textContent = "";
+    hist.slice(0, 12).forEach(function (r) {
+      var li = el("li");
+      var b = plainBtn("btn", fdate(r.f) + " · " + km(r.d) + " km · " + mmss(r.t) + " · " + paceStr(r.d > 60 ? r.t / r.d * 1000 : 0) + " /km", function () { summary(r); });
+      b.style.textAlign = "left";
+      li.appendChild(b);
+      li.appendChild(el("small", "", r.name + (r.ses !== "libre" && r.big ? " · " + r.big : "")));
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---------- home ---------- */
+  var testClock = null;
+  function curSes() { return BY[$("ses").value] || SES[SES.length - 1]; }
+  function preload() {
+    var s = curSes(), files = segFiles(runSegs(s)).concat(["prueba"]), key = s.id + "/" + mode, note = $("apre");
+    function txt() { var p = pre[key]; note.textContent = p === "ready" ? "Audio listo ✓" : p === "error" ? "No se pudo descargar el audio. Revisa tu conexión." : "Descargando audio…"; note.className = "note" + (p === "ready" ? " ok" : p === "error" ? " bad" : ""); }
+    if (pre[key] !== "ready") {
+      pre[key] = "loading";
+      var jobs = mode === "track" ? files.map(loadBlob) : clipNames(files).map(loadBuf);
+      Promise.all(jobs).then(function () { pre[key] = "ready"; }, function () { pre[key] = "error"; }).then(function () { if (curSes().id + "/" + mode === key) txt(); });
+    }
+    txt();
+  }
+  function renderHome() {
+    var s = curSes();
+    $("sbig").textContent = s.big;
+    phaseList($("splan"), s.run ? allPhases(runSegs(s)) : [], -1);
+    Array.prototype.forEach.call($("modes").querySelectorAll("label"), function (l) { var i = l.querySelector("input"); i.checked = i.value === mode; l.classList.toggle("on", i.value === mode); });
+    preload();
+    renderHist();
+    paintGps();
+  }
+  function stopTest() { if (testClock) { testClock.stop(); testClock = null; keepOff(); } $("test").textContent = "Probar sonido"; }
+  (function init() {
+    var sel = $("ses"), t = today(), pick = null;
+    SES.forEach(function (s) {
+      var o = el("option", "", s.f ? fdate(s.f) + " · " + s.name + " · " + s.big : s.name + " (sin guía, solo GPS)");
+      o.value = s.id;
+      sel.appendChild(o);
+      if (s.f && !pick && s.f >= t) pick = s.id;
+    });
+    sel.value = pick || "libre";
+    var want = new URLSearchParams(location.search).get("ses");
+    if (want && BY[want]) sel.value = want;
+    sel.addEventListener("change", function () { stopTest(); renderHome(); });
+    $("modes").addEventListener("change", function (e) { if (e.target && e.target.name === "mode") { mode = e.target.value; lsSet(KEY + ".mode", mode); stopTest(); renderHome(); } });
+    $("test").addEventListener("click", function () {
+      if (testClock) { stopTest(); return; }
+      ac();
+      testClock = mode === "track" ? trackClock("prueba", 0, function () { $("thint").textContent = "El navegador no dejó reproducir el audio. Intenta otra vez."; stopTest(); }) : mixClock("prueba", 0);
+      $("test").textContent = "Detener prueba";
+      $("thint").textContent = mode === "track" ? "Debes oír una voz ahora, y a los 20 segundos 3 pitidos y la voz otra vez. En este modo tu música se pausa." : "Debes oír una voz ahora, y a los 20 segundos 3 pitidos y la voz otra vez. Tu música debería seguir sonando; si se detuvo, usa «Solo la guía».";
+      setTimeout(function () { if (testClock) stopTest(); }, 28000);
+    });
+    $("gpsbtn").addEventListener("click", gpsStart);
+    $("start").addEventListener("click", function () { ac(); begin(curSes(), null); });
+    $("awarn").addEventListener("click", function () { if (!st || !st.clock) return; if (st.mode === "track") st.clock.resume(); else { ac(); keepOn(); setTimeout(function () { if (st && st.clock) st.clock.check(); paint(); }, 300); } });
+    $("copy").addEventListener("click", function () {
+      var ta = $("stext"), done = function () { $("copied").textContent = "Copiado ✓"; };
+      try { navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); $("copied").textContent = "Selecciónalo y cópialo a mano."; }); }
+      catch (e) { ta.select(); $("copied").textContent = "Selecciónalo y cópialo a mano."; }
+    });
+    $("back").addEventListener("click", function () { st = null; show("home"); renderHome(); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { if (st && !st.done) save(); return; }
+      if (st && !st.done) { if (!isPaused()) wakeOn(); tick(); build(); }
+    });
+    window.addEventListener("pagehide", function () { if (st && !st.done) save(); });
+    var saved = lsGet(KEY + ".run");
+    if (saved && BY[saved.ses] && Date.now() - saved.ts < 3 * 3600 * 1000) {
+      var rb = $("resume");
+      rb.hidden = false;
+      rb.textContent = "Tienes una carrera sin terminar (" + BY[saved.ses].name + ", " + mmss((saved.acc || 0) + (saved.t || 0)) + ", " + km((saved.gps || {}).dist || 0) + " km). Toca para continuar.";
+      rb.addEventListener("click", function () { rb.hidden = true; ac(); mode = saved.mode === "track" ? "track" : "mix"; begin(BY[saved.ses], saved); });
+    } else if (saved) lsSet(KEY + ".run", null);
+    renderHome();
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__dbg = { A: A, gps: gps, onPos: onPos, get st() { return st; }, get AC() { return AC; } };
+  })();
+})();
+</script>
+</body>
+</html>
