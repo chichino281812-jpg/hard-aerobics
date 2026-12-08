@@ -9,6 +9,7 @@
   var SB_URL = "https://xhtirbsqivfyzzsfpiyq.supabase.co", SB_KEY = "sb_publishable_pVsYaMPAp4-U5un5A92EUw_4aWeI7bZ";
   var me = document.currentScript;
   var GATE = !(me && me.getAttribute("data-gate") === "off");
+  var APP_ROOT = (function () { try { return new URL("../", document.currentScript.src).href; } catch (e) { return location.origin + "/"; } })();
   var sb = window.supabase.createClient(SB_URL, SB_KEY, {
     /* lock: run auth steps directly. The browser lock Supabase uses by default can stay stuck on iPhone
        when the page comes back from the background, and then nothing loads. */
@@ -228,7 +229,7 @@
       var v = em.value.trim().toLowerCase();
       if (!v) { say("Escribe tu correo arriba y vuelve a tocar «Olvidé mi contraseña».", "bad"); em.focus(); return; }
       say("Mandando…");
-      sb.auth.resetPasswordForEmail(v, { redirectTo: location.origin + "/" }).then(function (r) {
+      sb.auth.resetPasswordForEmail(v, { redirectTo: APP_ROOT }).then(function (r) {
         if (r.error) { say(r.error.status === 429 ? "Pediste muchos correos seguidos. Espera unos minutos." : "No se pudo mandar el correo. Inténtalo más tarde.", "bad"); return; }
         say("Te mandamos un correo con un link para poner una contraseña nueva. Ábrelo desde este teléfono.", "ok");
       });
@@ -242,7 +243,7 @@
       go.disabled = true;
       var job;
       if (mode === "in") { say("Entrando…"); job = sb.auth.signInWithPassword({ email: v, password: p }); }
-      else if (mode === "up") { say("Creando tu cuenta…"); job = sb.auth.signUp({ email: v, password: p, options: { emailRedirectTo: location.origin + "/" } }); }
+      else if (mode === "up") { say("Creando tu cuenta…"); job = sb.auth.signUp({ email: v, password: p, options: { emailRedirectTo: APP_ROOT } }); }
       else { say("Guardando…"); job = sb.auth.updateUser({ password: p }); }
       job.then(function (r) {
         go.disabled = false;

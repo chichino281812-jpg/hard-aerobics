@@ -11,9 +11,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hard Aerobics">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="icon" href="/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
@@ -894,8 +894,8 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   <button type="button" id="tstop">Cerrar</button>
 </div>
 
-<script src="/js/supabase.js"></script>
-<script src="/js/cuenta.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/cuenta.js"></script>
 <script>
 (function () {
   var SOLO = "Descanso completo: 2 a 3 min entre series";
@@ -2864,7 +2864,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
       }
       box.appendChild(el("p", "rt-plan", plan.length === 1 ? "Un solo botón arranca todo: la voz te avisa los minutos, la mitad y el final." : "Un solo botón arranca todo. La voz y los pitidos te avisan cada cambio; tú solo corres."));
       var gl = el("a", "rt-go", "Correr con GPS");
-      gl.href = "/correr/?ses=" + encodeURIComponent(s.id);
+      gl.href = "correr/index.html?ses=" + encodeURIComponent(s.id);
       gl.style.textAlign = "center"; gl.style.textDecoration = "none"; gl.style.display = "block";
       box.appendChild(gl);
       box.appendChild(el("p", "rt-note", "Mide distancia y ritmo, trae la misma voz y al terminar guarda la carrera aquí. Si prefieres correr sin GPS, usa la guía de abajo."));
