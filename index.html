@@ -2288,6 +2288,8 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
         setSession("gym");
         mixStop();
         p = mixAt("cue-a", 0);
+        msg.textContent = "Debes oír el aviso ahora, con tu música sonando. ¿No oyes nada? Quita el modo silencio del iPhone y sube el volumen: en modo mezcla el silencio calla los avisos.";
+        msg.hidden = false;
       } else {
         mixStop();
         p = playFrom(R, "rest-45", LEAD + 45 - CUE_IN);

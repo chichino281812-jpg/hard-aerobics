@@ -798,7 +798,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
       ac();
       testClock = mode === "track" ? trackClock("prueba", 0, function () { $("thint").textContent = "El navegador no dejó reproducir el audio. Intenta otra vez."; stopTest(); }) : mixClock("prueba", 0);
       $("test").textContent = "Detener prueba";
-      $("thint").textContent = mode === "track" ? "Debes oír una voz ahora, y a los 20 segundos 3 pitidos y la voz otra vez. En este modo tu música se pausa." : "Debes oír una voz ahora, y a los 20 segundos 3 pitidos y la voz otra vez. Tu música debería seguir sonando; si se detuvo, usa «Solo la guía».";
+      $("thint").textContent = mode === "track" ? "Debes oír una voz ahora, y a los 20 segundos 3 pitidos y la voz otra vez. En este modo tu música se pausa." : "Debes oír una voz ahora, y a los 20 segundos 3 pitidos y la voz otra vez. Tu música debería seguir sonando; si se detuvo, usa «Solo la guía». ¿No oyes nada? Quita el modo silencio del iPhone y sube el volumen: en este modo el silencio calla la voz.";
       setTimeout(function () { if (testClock) stopTest(); }, 28000);
     });
     $("gpsbtn").addEventListener("click", gpsStart);
