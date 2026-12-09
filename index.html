@@ -187,6 +187,11 @@ body[data-view="sesion"] .tabs, body[data-view="libre"] .tabs { display: none; }
 .cal { display: flex; flex-direction: column; gap: 16px; }
 .cal-grid { display: grid; grid-template-columns: 34px repeat(5, minmax(0, 1fr)); gap: 14px 4px; max-width: 560px; align-items: start; }
 .cal-h { font-size: 12.5px; color: var(--muted); text-align: center; }
+.cal-ph { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
+.cal-ph:first-of-type { margin-top: 4px; }
+.cal-ph b { font-size: 16px; font-weight: 700; }
+.cal-ph span { font-size: 13px; color: var(--muted); }
+.cal-ph.now b::after { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--run); margin-left: 8px; vertical-align: 2px; }
 .cal-w { display: flex; flex-direction: column; gap: 4px; line-height: 1; min-width: 0; padding-top: 14px; }
 .cal-w b { font-size: 14px; font-weight: 600; }
 .cal-w .full { display: none; }
@@ -218,6 +223,13 @@ h2.vt { font-size: 34px; line-height: 1; letter-spacing: -0.04em; }
 .subnav::-webkit-scrollbar { display: none; }
 .subnav button { font: inherit; font-size: 15.5px; font-weight: 500; color: var(--muted); background: transparent; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 12px 0 11px; min-height: 46px; cursor: pointer; flex: none; }
 .subnav button[aria-pressed="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+.phsel { margin: -6px 0 16px; gap: 18px; border-bottom: 0; }
+.phsel[hidden] { display: none; }
+.tests .card-body > p { margin: 8px 0 0; line-height: 1.45; }
+.tests .card-body > p.meta { font-size: 14.5px; color: var(--muted); }
+.tests > .btn { margin-top: 16px; width: 100%; }
+.tests > .note { margin-top: 14px; }
+.phsel button { font-size: 14px; min-height: 40px; padding: 8px 0 6px; }
 
 /* session screen */
 .backbar { position: sticky; top: 0; z-index: 4; margin: -20px -20px -12px; padding: 6px 20px; background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -757,7 +769,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
 
   <section class="sec" id="pruebas" data-v="avance" data-sub="pruebas">
     <h2>Pruebas</h2>
-    <p class="lead">Se hacen al cerrar cada fase para ver si de verdad estás más fuerte, más rápido y más explosivo. La primera toma es en la semana de fiestas, del 28 de diciembre al 1 de enero: un día fuerza y salto, otro día los 5 km.</p>
+    <p class="lead">Se hacen al cerrar cada fase para ver si de verdad estás más fuerte, más rápido y más explosivo. La primera toma es en la semana de fiestas (lunes 28 fuerza y salto, martes 29 los 5 km) y la segunda al cerrar la fase 2 (jueves 25 de marzo los 5 km, viernes 26 fuerza y salto).</p>
     <ul class="points">
       <li><b>Sentadilla y banca:</b> calienta y haz una serie pesada de 3 a 5 repeticiones con buena técnica, sin llegar al fallo. La página calcula tu máximo estimado.</li>
       <li><b>Power clean:</b> sube de a poco hasta tu mejor repetición sencilla limpia.</li>
@@ -789,10 +801,10 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
 
   <section class="sec" id="anio" data-v="plan">
     <h2>Mapa del año</h2>
-    <p class="lead">Este plan de 4 semanas es la fase 1. Cada fase se arma en bloques de tres semanas de carga y una de descarga, y se detalla con lo que diga la bitácora de la anterior.</p>
+    <p class="lead">El plan ya trae la fase 1, la semana de fiestas y la fase 2. Cada fase se arma en bloques de tres semanas de carga y una de descarga, y la siguiente se detalla con lo que digan tus pruebas y tu bitácora.</p>
     <div>
       <div class="strip" role="img" aria-label="Duración de cada fase: reentrada 4 semanas, fiestas 1, hipertrofia 12, fuerza 8, potencia 4 y definición 8">
-        <span class="now" style="flex-grow:4">1</span>
+        <span style="flex-grow:4">1</span>
         <span class="off" style="flex-grow:1"></span>
         <span style="flex-grow:12">2</span>
         <span style="flex-grow:8">3</span>
@@ -805,9 +817,9 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
       <table class="phases">
         <thead><tr><th>Fase</th><th>Fechas</th><th>Qué busca</th><th>Gym</th><th>Comida</th></tr></thead>
         <tbody>
-          <tr class="now"><td class="f">1. Reentrada</td><td class="w">30 nov a 24 dic<br>4 semanas</td><td>Retomar el ritmo, encontrar cargas y afinar técnica.</td><td>El bloque de esta página. La descarga cae en la semana de Navidad: el cuerpo completo pasa al jueves 24.</td><td>2,800 kcal</td></tr>
-          <tr><td class="f">Fiestas</td><td class="w">28 dic a 1 ene<br>1 semana</td><td>No perder el hilo.</td><td>Semana mínima: 2 de gym y 1 carrera.</td><td>Sin contar</td></tr>
-          <tr><td class="f">2. Hipertrofia</td><td class="w">4 ene a 26 mar<br>12 semanas</td><td>Ganar masa muscular.</td><td>Más volumen, de 8 a 12 repeticiones.</td><td>Excedente</td></tr>
+          <tr><td class="f">1. Reentrada</td><td class="w">30 nov a 24 dic<br>4 semanas</td><td>Retomar el ritmo, encontrar cargas y afinar técnica.</td><td>La descarga cae en la semana de Navidad: el cuerpo completo pasa al jueves 24.</td><td>2,800 kcal</td></tr>
+          <tr><td class="f">Fiestas</td><td class="w">28 dic a 1 ene<br>1 semana</td><td>No perder el hilo.</td><td>Pruebas de fuerza y salto, prueba de 5 km y un cuerpo completo ligero.</td><td>Sin contar</td></tr>
+          <tr><td class="f">2. Hipertrofia</td><td class="w">4 ene a 26 mar<br>12 semanas</td><td>Ganar masa muscular.</td><td>Más volumen en tres bloques de 4 semanas: los básicos van de 8 a 10 repeticiones, luego de 6 a 8 y al final de 5 a 6. Cierra con pruebas.</td><td>Excedente</td></tr>
           <tr><td class="f">3. Fuerza</td><td class="w">29 mar a 21 may<br>8 semanas</td><td>Mover más peso con la masa ganada.</td><td>De 3 a 6 repeticiones y descansos largos.</td><td>Mantenimiento</td></tr>
           <tr><td class="f">4. Potencia</td><td class="w">24 may a 18 jun<br>4 semanas</td><td>Explosividad tipo americano.</td><td>Más olímpicos, saltos y sprints cortos.</td><td>Mantenimiento</td></tr>
           <tr><td class="f">5. Definición</td><td class="w">21 jun a 13 ago<br>8 semanas</td><td>Bajar grasa sin perder músculo.</td><td>Se mantiene la fuerza y sube la carrera.</td><td>Déficit ligero</td></tr>
@@ -887,7 +899,8 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
       <div><dt>Básicos</dt><dd>Trabaja dentro del rango indicado. Cuando completes el tope del rango en todas las series, la meta sube sola: 10 lb en sentadilla, frontal, peso muerto rumano, hip thrust y power clean; 5 lb en lo demás.</dd></div>
       <div><dt>Accesorios</dt><dd>Cerca del fallo pero con técnica: 1 a 2 repeticiones en reserva.</dd></div>
       <div><dt>Carreras fáciles</dt><dd>Debes poder hablar en frases completas. Si no puedes, baja el ritmo.</dd></div>
-      <div><dt>Semana 4</dt><dd>Descarga: mismos pesos, una serie menos y sin apretar. Es donde el cuerpo asimila el trabajo.</dd></div>
+      <div><dt>Descargas</dt><dd>Cada cuarta semana (la 4, la 8 y la 12 de la fase 2): mismos pesos, una serie menos y sin apretar. Es donde el cuerpo asimila el trabajo.</dd></div>
+      <div><dt>Cambio de bloque</dt><dd>Cuando cambia el rango de repeticiones, la página ajusta el peso sola: si suben las repeticiones, baja un poco; si bajan, sube.</dd></div>
       <div><dt>Comida</dt><dd>Para ganar músculo: comer un poco por arriba de lo que gastas y de 1.6 a 2.2 g de proteína por kilo de peso al día.</dd></div>
     </dl>
   </section>
@@ -915,6 +928,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   <button type="button" id="tstop">Cerrar</button>
 </div>
 
+<script src="js/carreras.js?v=1209a"></script>
 <script src="js/ruta.js?v=1208g"></script>
 <script src="js/supabase.js"></script>
 <script src="js/cuenta.js?v=1208g"></script>
@@ -946,7 +960,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
       note: "Las fotos muestran la posición inicial y la flexión, no el empuje final." },
     bench: { name: "Press de banca", img: "banca", q: "press de banca técnica", kind: "bar", ramp: "full", inc: 5,
       cues: ["Escápulas juntas y pies firmes en el piso.", "Baja la barra al pecho medio y empuja en línea recta."],
-      alt: { name: "Press plano con mancuernas", img: "banca-mancuernas", t: ["4×8-10", "3×8"], kind: "db", unit: "lb por mancuerna", inc: 5, q: "press plano con mancuernas técnica",
+      alt: { name: "Press plano con mancuernas", img: "banca-mancuernas", t: ["4×8-10", "3×8"], t2: ["4×10-12", "4×8-10", "4×8-10"], kind: "db", unit: "lb por mancuerna", inc: 5, q: "press plano con mancuernas técnica",
         cues: ["Mancuernas a la altura del pecho medio, codos a unos 45 grados del cuerpo.", "Empuja hacia arriba juntándolas un poco, sin chocarlas."] } },
     pull: { name: "Dominadas", img: "dominadas", q: "dominadas técnica", kind: "bw", inc: 5,
       cues: ["Empieza colgado con los brazos extendidos.", "Lleva el pecho a la barra y baja controlando."] },
@@ -973,7 +987,18 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
       cues: ["Sube hasta la altura del hombro con los codos ligeramente flexionados.", "Baja lento, sin impulso."] },
     carry: { name: "Paseo de granjero", img: "granjero", q: "paseo de granjero farmer walk técnica", kind: "db", unit: "lb por mano", inc: 5, repsLabel: "metros",
       cues: ["Carga pesada a los lados, hombros atrás y abdomen firme.", "Pasos cortos y rápidos sin inclinarte."],
-      note: "En las fotos se usan implementos; con mancuernas pesadas es igual." }
+      note: "En las fotos se usan implementos; con mancuernas pesadas es igual." },
+    ohp: { name: "Press militar de pie", img: "press-militar", q: "press militar de pie con barra técnica", kind: "bar", ramp: "short", inc: 5,
+      cues: ["Barra sobre los hombros; glúteo y abdomen apretados, sin arquear la espalda.", "Empuja recto hacia arriba y mete la cabeza cuando pase la barra. Sin impulso de piernas."] },
+    bulg: { name: "Sentadilla búlgara con mancuernas", img: "bulgara", q: "sentadilla búlgara con mancuernas técnica", kind: "db", unit: "lb por mano", inc: 5, repsLabel: "por pierna",
+      cues: ["Pie de atrás apoyado en el banco; el peso va en la pierna de adelante.", "Baja hasta que la rodilla de atrás casi toque el piso y sube empujando con el talón de adelante."] },
+    rearfly: { name: "Aperturas posteriores con mancuernas", img: "posterior", q: "aperturas posteriores con mancuernas deltoide posterior", kind: "db", unit: "lb por mancuerna", inc: 5,
+      cues: ["Inclínate al frente con la espalda plana y los codos apenas flexionados.", "Abre los brazos hasta la altura del hombro y baja lento. El trabajo sale de atrás del hombro, no del cuello."] },
+    hammer: { name: "Curl martillo", img: "martillo", q: "curl martillo con mancuernas técnica", kind: "db", unit: "lb por mancuerna", inc: 5,
+      cues: ["Palmas viéndose entre sí todo el recorrido.", "Codos pegados; sube sin balancear el cuerpo y baja lento."] },
+    legraise: { name: "Elevación de piernas colgado", img: "piernas-colgado", q: "elevación de piernas colgado en barra técnica", kind: "bw0",
+      harder: "Súbele la dificultad: piernas más rectas o una pausa de 1 s arriba.",
+      cues: ["Cuélgate de la barra con los hombros activos y sin balancearte.", "Sube las piernas (o las rodillas, si todavía no sale) enroscando la cadera, y baja lento."] }
   };
 
   // Plantillas de cada sesión. [ejercicio, objetivo semanas 1 a 3, objetivo semana 4]
@@ -1013,8 +1038,61 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
         { id: "D", rest: LIGHT, items: [["lateral", "3×12-15", "2×12"], ["carry", "3×30-40", "2×30"]] }
       ] }
   ];
+  /* Fase 2, hipertrofia: las mismas tres sesiones de fuerza las 12 semanas, con el rango de cada
+     ejercicio por bloque [semanas 1 a 4, 5 a 8, 9 a 12]. En la descarga (semanas 4, 8 y 12) va una
+     serie menos al piso del rango. */
+  var DAYS2 = [
+    { key: "p2lun", wk: "lunes", type: "lift", name: "Pierna y potencia", mk: "Pierna", dur: "65 a 80 min",
+      blocks: [
+        { id: "A", rest: SOLO, items: [["pc", ["4×3", "4×3", "4×2"]]] },
+        { id: "B", rest: HEAVY, items: [["sq", ["4×8-10", "4×6-8", "5×5-6"]], ["calf", ["4×12-15", "4×10-12", "4×10-12"]]] },
+        { id: "C", rest: HEAVY, items: [["rdl", ["3×10-12", "4×8-10", "4×8-10"]], ["bulg", ["3×10-12", "3×8-10", "3×8-10"]]] },
+        { id: "D", rest: LIGHT, items: [["legraise", ["3×8-12", "3×10-15", "3×10-15"]], ["wheel", ["3×8-12", "3×10-12", "3×10-12"]]] }
+      ] },
+    { key: "p2mar", wk: "martes", type: "run", name: "Carrera fácil", mk: "Fácil" },
+    { key: "p2mie", wk: "torso2", type: "lift", name: "Torso", mk: "Torso", dur: "70 a 85 min",
+      blocks: [
+        { id: "A", rest: HEAVY, items: [["bench", ["4×8-10", "4×6-8", "5×5-6"]], ["row", ["4×8-10", "4×8-10", "4×6-8"]]] },
+        { id: "B", rest: HEAVY, items: [["ohp", ["3×8-10", "4×6-8", "4×6-8"]], ["pull", ["4×6-10", "4×6-10", "4×5-8"]]] },
+        { id: "C", rest: LIGHT, items: [["dips", ["3×10-12", "3×8-12", "3×8-12"]], ["rearfly", ["3×12-15", "3×12-15", "3×15-20"]]] },
+        { id: "D", rest: LIGHT, items: [["curl", ["3×10-12", "3×8-10", "3×8-10"]], ["skull", ["3×10-12", "3×8-10", "3×8-10"]]] }
+      ] },
+    { key: "p2jue", wk: "jueves", type: "run", name: "Carrera principal", mk: "Principal" },
+    { key: "p2vie", wk: "viernes", type: "lift", name: "Cuerpo completo", mk: "Completo", dur: "70 a 85 min",
+      blocks: [
+        { id: "A", rest: SOLO, items: [["snatch", ["4×3", "4×3", "4×2"]]] },
+        { id: "B", rest: HEAVY, items: [["front", ["3×8-10", "4×6-8", "4×5-6"]], ["incline", ["4×10-12", "4×8-10", "4×8-10"]]] },
+        { id: "C", rest: HEAVY, items: [["thrust", ["4×10-12", "4×8-10", "4×8-10"]], ["dbrow", ["4×10-12", "4×8-10", "4×8-10"]]] },
+        { id: "D", rest: LIGHT, items: [["lateral", ["3×15-20", "4×12-15", "4×12-15"]], ["hammer", ["3×10-12", "3×10-12", "3×8-10"]], ["carry", ["3×30-40", "3×30-40", "3×40"]]] }
+      ] },
+    /* semana de fiestas y cierre de fase: pruebas, la de 5 km y un cuerpo completo ligero */
+    { key: "pfza", wk: "pruebas", type: "test", name: "Pruebas de fuerza y salto", mk: "Pruebas", dur: "60 a 75 min" },
+    { key: "pfmar", wk: "jueves", type: "run", name: "Prueba de 5 km", mk: "5 km" },
+    { key: "pfmie", wk: "viernes", type: "lift", name: "Cuerpo completo ligero", mk: "Ligero", dur: "45 a 55 min", easy: true,
+      blocks: [
+        { id: "A", rest: HEAVY, items: [["front", "3×5"], ["incline", "3×8-10"]] },
+        { id: "B", rest: LIGHT, items: [["dbrow", "3×10"], ["thrust", "3×10"]] },
+        { id: "C", rest: LIGHT, items: [["lateral", "2×15"], ["carry", "2×30"]] }
+      ] }
+  ];
   var TPL = {};
-  DAYS.forEach(function (d) { TPL[d.key] = d; });
+  DAYS.concat(DAYS2).forEach(function (d) { TPL[d.key] = d; });
+  var RUNS = window.HA_CARRERAS || { by: {}, plan: function () { return []; }, segs: function () { return []; } };
+  /* the run card of a session: phase 1 keeps its weeks in the template, later phases come from js/carreras.js */
+  function runWeek(s) { return RUNS.by[s.id] || (s.t.weeks ? s.t.weeks[s.w.wi] : null) || { big: "", run: null, steps: [], how: "" }; }
+  /* the five tests that close a phase, in the order they are done */
+  var TESTS = [
+    { key: "jump", name: "Salto largo", img: "salto-largo", q: "salto largo desde parado técnica", field: "psal",
+      how: "Desde parado y a pies juntos: balancea los brazos, salta y cae estable. 3 intentos con 1 min de descanso; cuenta el mejor, medido hasta el talón más cercano." },
+    { key: "pc", name: "Power clean", field: "ppc",
+      how: "Sube de a poco hasta tu mejor repetición sencilla limpia. Descansa 2 a 3 min entre intentos y para cuando la barra ya no suba rápida." },
+    { key: "sq", name: "Sentadilla", field: "psqp",
+      how: "Calienta subiendo de peso y haz una sola serie pesada de 3 a 5 repeticiones con buena técnica, sin llegar al fallo." },
+    { key: "bench", name: "Press de banca", field: "pbp",
+      how: "Igual que la sentadilla: una serie pesada de 3 a 5 repeticiones, sin fallo. Si no tienes quién te cuide, déjate una de reserva." },
+    { key: "pull", name: "Dominadas", field: "pdom",
+      how: "Sin lastre: el máximo de repeticiones sin balanceo, bajando hasta los brazos extendidos." }
+  ];
 
   var W_CARDIO = { t: "5 min de remo, bici o cuerda, suave.", img: "w-remo" };
   var W_DISLOC = { t: "10 dislocaciones de hombro con un palo o la barra sola.", q: "dislocaciones de hombro con palo calentamiento" };
@@ -1037,6 +1115,16 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
       { t: "10 sentadillas goblet ligeras, con pausa abajo.", img: "w-goblet", q: "sentadilla goblet técnica" },
       W_DISLOC, W_SWING,
       { t: "Con la barra sola: 2×3 de hang power snatch y 5 sentadillas con la barra arriba de la cabeza.", img: "w-overhead", q: "sentadilla overhead con barra sola técnica" }],
+    torso2: [W_CARDIO, W_DISLOC,
+      { t: "15 aperturas con liga, o 10 Y y 10 T boca abajo con discos de 2.5 lb.", img: "w-liga", q: "aperturas con liga band pull apart" },
+      { t: "10 lagartijas.", img: "w-lagartija", q: "lagartijas técnica correcta" },
+      { t: "5 dominadas escapulares: colgado, solo mueves los omóplatos.", img: "w-escapular", q: "dominadas escapulares técnica" },
+      { t: "Con la barra sola: 10 press militar y 10 remos inclinados.", img: "press-militar", q: "press militar con barra sola calentamiento" }],
+    pruebas: [W_CARDIO,
+      { t: "10 sentadillas con peso corporal, lentas y con pausa abajo.", img: "w-sentadilla", q: "sentadilla con peso corporal técnica" },
+      W_SWING, W_DISLOC,
+      { t: "5 saltos verticales suaves y 3 saltos largos al 70 %.", img: "w-salto", q: "salto vertical técnica de caída" },
+      { t: "Con la barra sola: 2×5 de hang power clean y 5 sentadillas frontales.", img: "w-hang-clean", q: "hang power clean con barra sola técnica" }],
     martes: [W_TROTE, W_DRILLS,
       { t: "Los primeros 5 minutos de la carrera van más lentos que el resto." }],
     jueves: [W_TROTE, W_DRILLS,
@@ -1061,18 +1149,51 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     ["Semana fuerte.", "Sube peso donde completaste el rango, con 1 o 2 repeticiones en reserva. El jueves toca pista."],
     ["Descarga.", "Mismos pesos de la semana 3, una serie menos y sin apretar. El cuerpo completo pasa al jueves 24 y el viernes 25 se descansa."]
   ];
-
-  var GRID = [
-    { id: "w1", label: "Semana 1", short: "S1", ci: 0, start: "2026-11-30", cells: ["lunes", "martes", "miercoles", "jueves", "viernes"] },
-    { id: "w2", label: "Semana 2", short: "S2", ci: 1, start: "2026-12-07", cells: ["lunes", "martes", "miercoles", "jueves", "viernes"] },
-    { id: "w3", label: "Semana 3", short: "S3", ci: 2, start: "2026-12-14", cells: ["lunes", "martes", "miercoles", "jueves", "viernes"] },
-    { id: "w4", label: "Semana 4", short: "S4", ci: 3, start: "2026-12-21", cells: ["lunes", "martes", "miercoles", "viernes", "navidad"] }
+  var FOCUS2 = [
+    ["Arranca la hipertrofia.", "Más repeticiones que en la fase 1: la página te baja el peso para el nuevo rango. Busca 2 repeticiones en reserva y aprende con calma los ejercicios nuevos."],
+    ["Mismo peso, más repeticiones.", "Llega al tope del rango con 1 o 2 en reserva. Donde lo completes, la meta sube sola."],
+    ["Semana fuerte del bloque.", "Accesorios con 1 repetición en reserva y técnica limpia en los básicos. El jueves toca pista."],
+    ["Descarga.", "Mismos pesos de la semana 3, una serie menos y sin apretar. Martes y jueves, cortos."],
+    ["Bloque 2: más peso.", "Los básicos bajan a 6 a 8 repeticiones y la página sube el peso. Los accesorios siguen en 8 a 12."],
+    ["Constancia.", "Busca el tope del rango con 1 o 2 en reserva. El jueves es fartlek de 10 cambios."],
+    ["Semana fuerte del bloque.", "La de más volumen hasta ahora. El jueves, 4×800 m en pista."],
+    ["Descarga.", "Mismos pesos de la semana 7, una serie menos y sin apretar."],
+    ["Bloque 3: puente a la fuerza.", "Sentadilla y banca bajan a 5 o 6 repeticiones con 5 series. Lo demás sigue entre 5 y 10."],
+    ["Sube donde completaste.", "Ya conoces todos los pesos: aprieta con 1 repetición en reserva."],
+    ["Última semana fuerte de la fase.", "Cierra con buenas series. El jueves, 5×800 m."],
+    ["Descarga y pruebas.", "Lunes y miércoles ligeros; el jueves la prueba de 5 km y el viernes las de fuerza y salto."]
   ];
+  var FOCUS_FZ = ["Pruebas y semana mínima.", "Lunes, fuerza y salto; martes, los 5 km; miércoles, un cuerpo completo ligero. Jueves y viernes se descansa."];
+
+  /* ph: phase id · wi: week within the phase · ci: week within its 4-week block (3 = descarga) · blk: block of the phase */
+  var PHASES = [
+    { id: 1, n: "Fase 1", name: "Reentrada", start: "2026-11-30", end: "2026-12-24", txt: "Fase 1, reentrada. Del 30 de noviembre al 24 de diciembre." },
+    { id: "fz", n: "Fiestas", name: "Pruebas", start: "2026-12-28", end: "2027-01-01", txt: "Semana de fiestas. Del 28 de diciembre al 1 de enero: pruebas y semana mínima." },
+    { id: 2, n: "Fase 2", name: "Hipertrofia", start: "2027-01-04", end: "2027-03-26", txt: "Fase 2, hipertrofia. Del 4 de enero al 26 de marzo." }
+  ];
+  var P1 = ["lunes", "martes", "miercoles", "jueves", "viernes"], P2 = ["p2lun", "p2mar", "p2mie", "p2jue", "p2vie"];
+  var GRID = [
+    { id: "w1", ph: 1, label: "Semana 1", short: "S1", ci: 0, start: "2026-11-30", cells: P1 },
+    { id: "w2", ph: 1, label: "Semana 2", short: "S2", ci: 1, start: "2026-12-07", cells: P1 },
+    { id: "w3", ph: 1, label: "Semana 3", short: "S3", ci: 2, start: "2026-12-14", cells: P1 },
+    { id: "w4", ph: 1, label: "Semana 4", short: "S4", ci: 3, start: "2026-12-21", cells: ["lunes", "martes", "miercoles", "viernes", "navidad"] },
+    { id: "fz", ph: "fz", label: "Fiestas", short: "F", ci: 1, start: "2026-12-28", cells: ["pfza", "pfmar", "pfmie", "nochevieja", "anio"], focus: FOCUS_FZ }
+  ];
+  for (var wn = 1; wn <= 12; wn++) {
+    var ci2 = (wn - 1) % 4;
+    GRID.push({ id: "f2w" + wn, ph: 2, label: "Semana " + wn, short: "S" + wn, ci: ci2, blk: Math.floor((wn - 1) / 4),
+      start: addDays("2027-01-04", (wn - 1) * 7), cells: wn === 12 ? ["p2lun", "p2mar", "p2mie", "p2jue", "pfza"] : P2, focus: FOCUS2[wn - 1] });
+  }
+  GRID.forEach(function (w) {
+    if (w.wi == null) w.wi = w.ph === 2 ? Number(w.id.slice(3)) - 1 : w.ph === 1 ? w.ci : 0;
+    w.P = PHASES.filter(function (p) { return p.id === w.ph; })[0];
+  });
+  var OFF = { navidad: "Navidad", nochevieja: "31 dic", anio: "Año nuevo" };
   var META = [0.2, 0.3];
   var WD = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
   var WDS = ["Lun", "Mar", "Mié", "Jue", "Vie"];
   var KEYS = ["lun", "mar", "mie", "jue", "vie"];
-  var CARGAS = ["sq", "front", "rdl", "thrust", "pc", "snatch", "pp", "bench", "row"];
+  var CARGAS = ["sq", "front", "rdl", "thrust", "pc", "snatch", "pp", "bench", "ohp", "row"];
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -1110,7 +1231,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     w.plan = { fuerza: 0, carrera: 0 };
     w.slots = w.cells.map(function (c, i) {
       var fecha = addDays(w.start, i);
-      if (!c || c === "navidad") return { off: true, fecha: fecha, nota: c === "navidad" ? "Navidad" : "" };
+      if (!c || OFF[c]) return { off: true, fecha: fecha, nota: OFF[c] || "" };
       var t = TPL[c];
       var s = { id: w.id + "-" + KEYS[i], w: w, i: i, fecha: fecha, t: t, n: SESS.length };
       if (t.type === "run") w.plan.carrera++; else w.plan.fuerza++;
@@ -1160,11 +1281,23 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     if (la && (!lm || la.fecha > lm.fecha)) return "alt";
     return "main";
   }
+  /* the target of an exercise in a given week: phase 1 lists [load, descarga]; phase 2 lists one target per block,
+     and its descarga drops a set and goes to the bottom of the range */
+  function tFor(w, arr) {
+    var a = arr[0];
+    if (Array.isArray(a)) {
+      var base = a[Math.min(w.blk || 0, a.length - 1)];
+      if (w.ci !== 3) return base;
+      var p = parseT(base);
+      return Math.max(1, p.sets - 1) + "×" + p.lo;
+    }
+    return w.ci === 3 && arr[1] ? arr[1] : a;
+  }
   function spec(s, item) {
     var key = item[0], ex = EX[key];
     var useAlt = !!ex.alt && variantOf(s, key) === "alt";
     var src = useAlt ? ex.alt : ex;
-    var t = useAlt ? ex.alt.t[s.w.ci === 3 ? 1 : 0] : item[s.w.ci === 3 ? 2 : 1];
+    var t = tFor(s.w, useAlt ? (s.w.ph === 2 && ex.alt.t2 ? [ex.alt.t2] : ex.alt.t) : item.slice(1));
     var unit = src.unit || (src.kind === "bw" ? "lb de lastre" : "lb");
     return { key: key, ex: ex, src: src, v: useAlt ? "alt" : "main", name: src.name, img: src.img || ex.img, kind: src.kind, unit: unit,
       inc: src.inc || ex.inc || 5, ramp: src.ramp, t: t, p: parseT(t), repsLabel: ex.repsLabel || "", q: src.q || ex.q,
@@ -1175,16 +1308,28 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     if (!p) {
       return { peso: null, prev: null,
         text: sp.kind === "bw0" ? "Busca la parte alta del rango con buena técnica." :
-          s.w.ci === 0 ? "Encuentra tu peso: termina cada serie con 3 repeticiones en reserva." : "Sin registro previo: encuentra tu peso de trabajo." };
+          s.w.ph === 1 && s.w.ci === 0 ? "Encuentra tu peso: termina cada serie con 3 repeticiones en reserva." :
+          s.w.ph === 2 ? "Ejercicio nuevo: encuentra tu peso con 2 repeticiones en reserva." : "Sin registro previo: encuentra tu peso de trabajo." };
     }
     var reps = Array.isArray(p.reps) ? p.reps : [], sets = p.sets || sp.p.sets, hi = p.hi || sp.p.hi;
     var top = reps.length >= sets && reps.slice(0, sets).every(function (r) { return r >= hi; });
     var w = num(p.peso) || 0;
     if (s.w.ci === 3) return { peso: sp.kind === "bw0" ? null : w, prev: p, text: "Descarga: mismo peso, una serie menos y sin apretar." };
-    if (sp.kind === "bw0") return { peso: null, prev: p, text: top ? "Súbele la dificultad: rueda más lejos o haz una pausa de 1 s estirado." : "Mismo esfuerzo: completa el rango en todas las series." };
+    if (s.t.easy) return { peso: sp.kind === "bw0" ? null : w, prev: p, text: "Sesión ligera: el peso de tu última vez, sin apretar." };
+    if (sp.kind === "bw0") return { peso: null, prev: p, text: top ? sp.ex.harder || "Súbele la dificultad: rueda más lejos o haz una pausa de 1 s estirado." : "Mismo esfuerzo: completa el rango en todas las series." };
     if (sp.kind === "bw") {
       if (!top) return { peso: w, prev: p, text: "Mismo lastre: completa el rango en todas las series." };
       return { peso: w + 5, prev: p, text: w ? "Subes 5 lb de lastre: cumpliste el rango completo." : "Cumpliste el rango: agrega 5 lb de lastre, o si no tienes cómo, busca 1 o 2 repeticiones más." };
+    }
+    /* a new block changes the range: more reps means less weight (about 2.5 % per rep), fewer reps means more */
+    var dr = p.hi ? sp.p.hi - p.hi : 0;
+    if (w && sp.kind !== "oly" && dr >= 2) {
+      var floor = sp.kind === "bar" ? 45 : 5, nw = Math.max(floor, Math.min(w - sp.inc, r5(w * (1 - 0.025 * dr))));
+      return { peso: nw, prev: p, text: "Cambia el rango a " + sp.p.lo + (sp.p.hi > sp.p.lo ? " a " + sp.p.hi : "") + " repeticiones: bajas a " + nw + " lb para llegar con 2 en reserva." };
+    }
+    if (w && sp.kind !== "oly" && dr <= -2) {
+      var up = w + sp.inc * (top ? 2 : 1);
+      return { peso: up, prev: p, text: "Bajan las repeticiones: subes " + (up - w) + " lb." };
     }
     if (!top) return { peso: w, prev: p, text: "Mismo peso: completa el rango en todas las series." };
     var txt = "Subes " + sp.inc + " lb: cumpliste el rango completo.";
@@ -1230,21 +1375,33 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     return n;
   }
 
+  /* the week that holds today (or the last one that already started), and the weeks of its phase */
+  function curWeekIdx() { var wk = 0; GRID.forEach(function (w, i) { if (w.start <= HOY) wk = i; }); return wk; }
+  function phaseWeeks(ph) { return GRID.filter(function (w) { return w.ph === ph; }); }
+  function weekTag(w) {
+    var n = phaseWeeks(w.ph).length;
+    return n > 1 ? w.P.n + " · " + w.label + " de " + n : "Semana de fiestas";
+  }
   function renderSummary() {
-    var tot = 0;
-    GRID.forEach(function (w) { tot += counts(w).hechas; });
+    var cw = GRID[curWeekIdx()], pw = phaseWeeks(cw.ph), tot = 0, plan = 0;
+    pw.forEach(function (w) { var c = counts(w); tot += c.hechas; plan += c.plan; });
     var rc = racha(), wait = state.status === "loading" || state.status === "slow";
     function fig(id, big, small) {
       var v = $(id);
       v.textContent = wait ? "—" : big;
       if (!wait && small) v.appendChild(el("small", "", small));
     }
-    fig("b-ses", String(tot), "/" + SESS.length);
+    fig("b-ses", String(tot), "/" + plan);
     fig("b-racha", String(rc), "");
-    var wk = 0;
-    GRID.forEach(function (w, i) { if (w.start <= HOY) wk = i; });
-    $("b-sem").textContent = String(wk + 1);
-    $("b-sem").appendChild(el("small", "", "/" + GRID.length));
+    $("b-sem").textContent = String(cw.wi + 1);
+    $("b-sem").appendChild(el("small", "", "/" + pw.length));
+    var fz = document.querySelector(".hero .fase");
+    if (fz) fz.textContent = cw.ph === "fz" ? "Semana de fiestas" : cw.P.n + " de 5";
+    var kk = document.querySelector('.viewhead[data-v="plan"] .kicker');
+    if (kk) kk.textContent = cw.P.txt;
+    var pi = cw.ph === 1 ? 0 : cw.ph === "fz" ? 1 : 2;
+    document.querySelectorAll("#anio .strip span").forEach(function (n, i) { n.classList.toggle("now", i === pi); });
+    document.querySelectorAll("#anio table.phases tbody tr").forEach(function (n, i) { n.classList.toggle("now", i === pi); });
   }
 
   function renderSync() {
@@ -1286,7 +1443,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     document.querySelectorAll(".wrap > [data-sub]").forEach(function (n) {
       n.classList.toggle("sub-off", subSel[n.dataset.v] !== n.dataset.sub);
     });
-    document.querySelectorAll(".subnav").forEach(function (nav) {
+    document.querySelectorAll(".subnav[data-for]").forEach(function (nav) {
       nav.querySelectorAll("button").forEach(function (b) {
         b.setAttribute("aria-pressed", String(subSel[nav.dataset.for] === b.dataset.sub));
       });
@@ -1323,12 +1480,17 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     if (v === "hoy") renderHome();
     if (v === "libres") renderHub();
     window.scrollTo(0, v === "sesion" && !same ? scrollPos.sesion || 0 : 0);
+    if (v === "plan" && !same) {   // a long calendar opens on the phase you are in
+      var cur = calEl.querySelector(".cal-ph.now");
+      if (cur && cur !== calEl.querySelector(".cal-ph")) window.scrollTo(0, Math.max(0, cur.getBoundingClientRect().top + window.pageYOffset - 70));
+    }
     gcPaint();
   }
 
   function sesMeta(s) {
     var d = s.t, ci = s.w.ci;
-    if (d.type === "run") return d.weeks[ci].big;
+    if (d.type === "run") return runWeek(s).big;
+    if (d.type === "test") return TESTS.length + " pruebas · " + d.dur;
     var c = d.blocks.reduce(function (n, b) { return n + b.items.length; }, 0);
     return c + " ejercicios · " + (ci === 3 ? "45 a 55 min" : d.dur);
   }
@@ -1411,7 +1573,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     }
     var tag = el("div", "t-tag");
     tag.appendChild(el("span", "", dia.charAt(0).toUpperCase() + dia.slice(1) + " " + fdate(HOY)));
-    tag.appendChild(el("span", "", HOY < GRID[0].start ? "Empieza " + fdate(GRID[0].start) : GRID[wk].label + " de " + GRID.length));
+    tag.appendChild(el("span", "", HOY < GRID[0].start ? "Empieza " + fdate(GRID[0].start) : weekTag(GRID[wk])));
     box.appendChild(tag);
     var go1 = el("button", "t-go");
     go1.type = "button";
@@ -1437,9 +1599,9 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
       go1.textContent = "Ver lo que sigue";
       go1.addEventListener("click", function () { select(nextS.id); });
     } else {
-      box.appendChild(el("h2", "", "Fase 1 terminada"));
-      box.appendChild(el("p", "t-meta", "Tocan las pruebas para cerrar la fase y ver cuánto cambiaste."));
-      go1.textContent = "Anotar pruebas";
+      box.appendChild(el("h2", "", GRID[GRID.length - 1].P.n + " terminada"));
+      box.appendChild(el("p", "t-meta", "La fase 3, de fuerza, se arma con lo que digan tus pruebas. Revisa que estén anotadas."));
+      go1.textContent = "Ver mis pruebas";
       go1.addEventListener("click", function () { goTo("avance", "pruebas"); });
     }
     var tm = box.querySelector(".t-meta");
@@ -1791,7 +1953,15 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     calEl.textContent = "";
     calEl.appendChild(el("span", "cal-h", ""));
     WDS.forEach(function (d) { calEl.appendChild(el("span", "cal-h", d)); });
+    var cph = GRID[curWeekIdx()].ph, lastPh = null;
     GRID.forEach(function (w) {
+      if (w.ph !== lastPh) {
+        lastPh = w.ph;
+        var ph = el("div", "cal-ph" + (w.ph === cph ? " now" : ""));
+        ph.appendChild(el("b", "", w.P.n));
+        ph.appendChild(el("span", "", w.P.name + " · " + fdate(w.P.start) + " a " + fdate(w.P.end)));
+        calEl.appendChild(ph);
+      }
       var c = counts(w);
       var lab = el("div", "cal-w");
       lab.appendChild(el("b", "full", w.label));
@@ -1939,6 +2109,13 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
 
   function refreshLogs() {
     var s = BY[state.sel];
+    if (s.t.type === "test") {   // the starting points come from your logs, which may arrive after the screen
+      sessionEl.querySelectorAll("[data-hint]").forEach(function (n) {
+        var t = TESTS.filter(function (x) { return x.key === n.dataset.hint; })[0], h = t ? testHint(t, s) : "";
+        n.textContent = h; n.hidden = !h;
+      });
+      return;
+    }
     if (!s.t.blocks) { refreshRun(s); return; }
     var nLog = 0, boxes = sessionEl.querySelectorAll(".log");
     boxes.forEach(function (box) {
@@ -2035,6 +2212,71 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     });
   }
 
+  /* the day of tests: what to do in order, with a starting point taken from your logs */
+  function testHint(t, s) {
+    var main = lastLog(t.key, "main", s.fecha), alt = t.key === "bench" ? lastLog("bench", "alt", s.fecha) : null;
+    function best(p) { return Math.max.apply(null, (Array.isArray(p.reps) ? p.reps : [0]).map(function (r) { return num(r) || 0; })); }
+    if (t.key === "pc" && main && num(main.peso)) {
+      var W = num(main.peso);
+      return "Tu último peso de trabajo: " + W + " lb. Sube así: 45×3 · " + Math.max(65, r5(W * 0.7)) + "×2 · " + W + "×1, y luego de 10 en 10 lb mientras salga limpia.";
+    }
+    if ((t.key === "sq" || t.key === "bench") && main && num(main.peso) && (!alt || main.fecha >= alt.fecha)) {
+      var w = num(main.peso), r = best(main) || 5, e1 = w * (1 + r / 30), goal = r5(e1 * 0.87);
+      return "Con tu última serie (" + w + " lb × " + r + "), tu serie pesada debería andar cerca de " + Math.max(goal, w) + " lb. Llega en 3 o 4 saltos.";
+    }
+    if (t.key === "bench" && alt) return "Últimamente hiciste el press con mancuernas: con barra ve con calma, sube de 10 en 10 lb desde la barra sola.";
+    if (t.key === "pull" && main) return "Tu mejor serie reciente: " + best(main) + " repeticiones" + (num(main.peso) ? " con " + num(main.peso) + " lb de lastre" : "") + ".";
+    return "";
+  }
+  function testCard(s) {
+    var box = el("section", "block tests");
+    var bh = el("div", "block-head");
+    bh.appendChild(el("span", "block-id", "P"));
+    var bt = el("div", "block-txt");
+    bt.appendChild(el("span", "block-how", "En este orden, una prueba a la vez"));
+    bt.appendChild(el("span", "block-rest", "3 a 5 min de descanso entre pruebas"));
+    bh.appendChild(bt);
+    var rb = el("button", "rest-btn", "Iniciar descanso de " + mmss(SEC[SOLO]));
+    rb.type = "button";
+    rb.addEventListener("click", function () { startTimer(SEC[SOLO], "Pruebas"); });
+    bh.appendChild(rb);
+    box.appendChild(bh);
+    var cards = el("div", "cards");
+    TESTS.forEach(function (t, i) {
+      var ex = EX[t.key] || {}, img = t.img || ex.img;
+      var card = el("article", "card");
+      var demo = el("div", "demo");
+      var a = el("img"); a.src = "img/" + img + "-0.jpg"; a.alt = t.name + ": posición inicial y final"; a.loading = "lazy";
+      var b = el("img", "b"); b.src = "img/" + img + "-1.jpg"; b.alt = ""; b.loading = "lazy";
+      demo.appendChild(a); demo.appendChild(b); demo.appendChild(el("span", "n", String(i + 1)));
+      card.appendChild(demo);
+      var body = el("div", "card-body");
+      body.appendChild(el("h3", "", t.name));
+      body.appendChild(el("p", "", t.how));
+      var h = testHint(t, s), hp = el("p", "meta", h);
+      hp.dataset.hint = t.key; hp.hidden = !h;
+      body.appendChild(hp);
+      var link = el("a", "video", "Buscar video en YouTube");
+      link.href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(t.q || ex.q || t.name);
+      link.target = "_blank"; link.rel = "noopener";
+      body.appendChild(link);
+      card.appendChild(body);
+      cards.appendChild(card);
+    });
+    box.appendChild(cards);
+    var run = SESS.filter(function (x) { return x.w === s.w && x.t.type === "run" && RUNS.by[x.id] && RUNS.by[x.id].run.test; })[0];
+    if (run) box.appendChild(el("p", "note", "Los 5 km van en otro día: " + WD[run.i].toLowerCase() + " " + fdate(run.fecha) + ", con su guía de voz y GPS."));
+    var go = el("button", "btn", "Anotar mis pruebas");
+    go.type = "button";
+    go.addEventListener("click", function () {
+      goTo("avance", "pruebas");
+      var d = $("pdate"), k = $("pkm"), rr = run && state.runs[run.id];
+      if (d && !d.value) d.value = s.fecha;
+      if (k && !k.value && rr && rr.v400 && rr.v400[0]) k.value = mmss(rr.v400[0]);   // the 5 km from the GPS test, if it ran
+    });
+    box.appendChild(go);
+    return box;
+  }
   function liftCard(s, item, label) {
     var sp = spec(s, item), ex = sp.ex;
     var card = el("article", "card");
@@ -2121,7 +2363,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
 
   function renderSession() {
     var s = BY[state.sel], w = s.w, ci = w.ci, day = s.t;
-    var f = FOCUS[ci];
+    var f = w.focus || FOCUS[ci];
     focusEl.textContent = "";
     focusEl.appendChild(el("strong", "", w.label + ": " + f[0]));
     focusEl.appendChild(document.createTextNode(" " + f[1]));
@@ -2139,15 +2381,15 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     top.appendChild(doneControl(false));
     sessionEl.appendChild(top);
     if (day.type === "run") { var rres = el("div", "rres"); rres.hidden = true; sessionEl.appendChild(rres); }
-    if (day.type === "lift") sessionEl.appendChild(gcBox(s.id, day.name, function () { setDone(s.id, true); }, function () { return state.done[s.id] ? state.dur[s.id] || -1 : 0; }));
+    if (day.type !== "run") sessionEl.appendChild(gcBox(s.id, day.name, function () { setDone(s.id, true); }, function () { return state.done[s.id] ? state.dur[s.id] || -1 : 0; }));
 
     var warm = el("details", "warm");
     warm.open = true;
     var sum = el("summary", "", "Calentamiento");
-    sum.appendChild(el("span", "", day.type === "lift" ? "8 a 10 min" : "5 a 8 min"));
+    sum.appendChild(el("span", "", day.type !== "run" ? "8 a 10 min" : "5 a 8 min"));
     warm.appendChild(sum);
     var wl = el("ol");
-    (WARM[day.key] || []).forEach(function (x, i) {
+    (WARM[day.wk || day.key] || []).forEach(function (x, i) {
       var li = el("li", "witem" + (x.img ? "" : " noimg"));
       if (x.img) {
         var wd = el("div", "wdemo");
@@ -2215,8 +2457,11 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
         sec.appendChild(cards);
         sessionEl.appendChild(sec);
       });
+    } else if (day.type === "test") {
+      sessionEl.appendChild(testCard(s));
+      restPrep(s);
     } else {
-      var wk = day.weeks[ci];
+      var wk = runWeek(s);
       var card = el("article", "runcard");
       card.appendChild(el("div", "big", wk.big));
       card.appendChild(el("p", "order", "Se hace así, en este orden:"));
@@ -2542,37 +2787,15 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   function lsGet(k) { try { return JSON.parse(window.localStorage.getItem(k)); } catch (e) { return null; } }
   function lsSet(k, v) { try { if (v == null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-  function runPlan(wk) {
-    var r = wk.run, P = [], i;
-    if (!r) return P;
-    if (r.warm) P.push({ n: "Trote suave para calentar", sub: "Suelto, sin prisa", s: r.warm * 60, k: "easy" });
-    if (r.easy) P.push({ n: "Trote fácil", sub: "De corrido, a ritmo de conversación", s: r.easy * 60, k: "easy" });
-    for (i = 1; i <= (r.rectas || 0); i++) {
-      P.push({ n: "Recta " + i + " de " + r.rectas, sub: "Rápida y suelta, 8 de 10", s: 20, k: "fast" });
-      if (i < r.rectas) P.push({ n: "Trote suave", sub: "Recupera para la recta " + (i + 1), s: 75, k: "rec" });
-    }
-    for (i = 1; i <= (r.reps || 0); i++) {
-      P.push({ n: "400 m · " + i + " de " + r.reps, sub: "Esfuerzo 8 de 10", s: 0, k: "fast", manual: true });
-      if (i < r.reps) P.push({ n: "Trote de recuperación", sub: "Recupera para el 400 número " + (i + 1), s: r.rec, k: "rec" });
-    }
-    if (r.cool) P.push({ n: "Trote suave para cerrar", sub: "Baja las pulsaciones", s: r.cool * 60, k: "easy" });
-    return P;
-  }
-  /* segments: a run of timed phases shares one audio file; a 400 m rep is closed by hand */
+  /* phases and audio segments come from js/carreras.js, shared with /correr/ */
   function runSegs(s) {
-    var wk = s.t.weeks[s.w.ci], P = runPlan(wk), segs = [], k = 0, g = 0;
-    if (!wk.run) return segs;
-    if (!wk.run.reps) {
-      var seg = { track: s.id, ph: P, dur: 0, st: [] };
-      P.forEach(function (p) { p.g = g++; seg.st.push(seg.dur); seg.dur += p.s; });
-      return [seg];
-    }
-    P.forEach(function (p, i) {
-      p.g = g++;
-      if (p.manual) segs.push({ manual: true, ph: [p] });
-      else segs.push({ track: i === 0 ? s.id + "-warm" : i === P.length - 1 ? s.id + "-cool" : "rec" + (++k), ph: [p], dur: p.s, st: [0] });
-    });
-    return segs;
+    var wk = runWeek(s);
+    return wk.run ? RUNS.segs(s.id, wk.run) : [];
+  }
+  function manName(segs) {   // "400 m", "800 m" or "5 km": what the hand-closed phases are
+    var m = null;
+    segs.forEach(function (x) { if (x.manual && !m) m = x.ph[0]; });
+    return m ? m.lap || "400 m" : "400 m";
   }
   function segFiles(segs) { return segs.filter(function (x) { return x.track; }).map(function (x) { return x.track; }); }
 
@@ -2647,7 +2870,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   function mediaMeta(s) {
     try {
       if (!navigator.mediaSession || !window.MediaMetadata) return;
-      navigator.mediaSession.metadata = new window.MediaMetadata({ title: s.t.name + " · " + s.t.weeks[s.w.ci].big, artist: "Plan de fuerza y carrera", album: s.w.label });
+      navigator.mediaSession.metadata = new window.MediaMetadata({ title: s.t.name + " · " + runWeek(s).big, artist: "Plan de fuerza y carrera", album: s.w.label });
     } catch (e) {}
   }
   function rtPlay(at) {
@@ -2837,7 +3060,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     }
   }
   /* the progress line: phases already behind count whole, the current one by its time; a 400 m counts as about 105 s */
-  function rtLen(p) { return p.manual ? 105 : p.s; }
+  function rtLen(p) { return p.manual ? p.est || 105 : p.s; }
   function rtProgress() {
     var tot = 0, done = 0, t = rtPos();
     rt.segs.forEach(function (sg, i) {
@@ -2885,7 +3108,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
       box.dataset.k = testing ? "rec" : "idle";
       var sum = 0, man = false;
       plan.forEach(function (p) { sum += p.s; if (p.manual) man = true; });
-      tot.textContent = mmss(sum) + (man ? " + los 400" : "");
+      tot.textContent = mmss(sum) + (man ? " + los " + manName(runSegs(s)).replace(" m", "") : "");
       if (testing) {
         box.appendChild(el("div", "rt-phase", "Prueba de audio"));
         box.appendChild(el("p", "rt-plan", "Debes oír una voz ahora. Bloquea la pantalla y espera: a los 20 segundos suenan 3 pitidos y la voz otra vez."));
@@ -2938,7 +3161,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
       box.dataset.k = "done";
       box.appendChild(el("div", "rt-phase", "Carrera terminada"));
       box.appendChild(el("div", "rt-clock", mmss(rt.total)));
-      if (rt.laps.length) box.appendChild(el("p", "rt-next", "Tus 400 m: " + rt.laps.map(mmss).join(" · ")));
+      if (rt.laps.length) box.appendChild(el("p", "rt-next", "Tus " + manName(rt.segs) + ": " + rt.laps.map(mmss).join(" · ")));
       var st = el("p", "rt-note", "Falta anotar la distancia abajo y guardar.");
       box.appendChild(st);
       var db = el("div", "rt-btns");
@@ -2977,7 +3200,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     if (paused) {
       btns.appendChild(plainBtn("rt-go", rt.held != null ? "Seguir donde iba" : "Seguir", rtResume));
     } else {
-      if (seg.manual) btns.appendChild(plainBtn("rt-go", "Terminé el 400", rtLap));
+      if (seg.manual) btns.appendChild(plainBtn("rt-go", seg.ph[0].btn || "Terminé el 400", rtLap));
       btns.appendChild(plainBtn("btn-s", "Pausa", rtPause));
       if (!seg.manual) btns.appendChild(confirmBtn("Saltar fase", rtSkip));
     }
@@ -3130,7 +3353,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
         i.value = v != null ? String(v) : "";
       });
       var pc = rec ? pace(rec.min, rec.km) : "";
-      box.querySelector('[data-role="pace"]').textContent = (pc ? "Ritmo: " + pc : "") + (rec && rec.v400 && rec.v400.length ? " · 400 m: " + rec.v400.map(mmss).join(", ") : "");
+      box.querySelector('[data-role="pace"]').textContent = (pc ? "Ritmo: " + pc : "") + (rec && rec.v400 && rec.v400.length ? " · " + manName(runSegs(s)) + ": " + rec.v400.map(mmss).join(", ") : "");
       setStatus(box, rec ? "Guardado ✓" : "", rec ? "ok" : "");
     }
     box.querySelectorAll("button").forEach(function (b) { b.disabled = !ctx.ready || !!box.dataset.saving; });
@@ -3188,9 +3411,37 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   }
 
   /* ---------- progress ---------- */
+  /* Avance shows one phase at a time: the one you are in, or one you pick */
+  var avPh = null;
+  function avWeeks() {
+    if (avPh == null) avPh = GRID[curWeekIdx()].ph;
+    return phaseWeeks(avPh);
+  }
+  function renderPhasePick() {
+    var box = $("phsel");
+    if (!box) {
+      box = el("div", "subnav phsel");
+      box.id = "phsel";
+      box.setAttribute("role", "group");
+      box.setAttribute("aria-label", "Qué fase ver");
+      $("ptiles").parentNode.insertBefore(box, $("ptiles"));
+    }
+    box.textContent = "";
+    avWeeks();
+    PHASES.forEach(function (p) {
+      if (p.start > HOY && p.id !== avPh) return;
+      var b = el("button", "", p.n);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(p.id === avPh));
+      b.addEventListener("click", function () { avPh = p.id; renderProgress(); });
+      box.appendChild(b);
+    });
+    box.hidden = box.childNodes.length < 2;
+  }
   function renderProgress() {
-    var t = { hechas: 0, fuerza: 0, carrera: 0, sem: 0, pf: 0, pc: 0 };
-    GRID.forEach(function (w) {
+    var t = { hechas: 0, fuerza: 0, carrera: 0, sem: 0, pf: 0, pc: 0 }, AW = avWeeks();
+    renderPhasePick();
+    AW.forEach(function (w) {
       var c = counts(w);
       t.hechas += c.hechas; t.fuerza += c.fuerza; t.carrera += c.carrera;
       if (c.hechas >= c.plan) t.sem++;
@@ -3198,10 +3449,10 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     });
     var box = $("ptiles");
     box.textContent = "";
-    [[t.hechas + " de " + SESS.length, "sesiones palomeadas"],
+    [[t.hechas + " de " + (t.pf + t.pc), "sesiones palomeadas"],
      [t.fuerza + " de " + t.pf, "sesiones de fuerza"],
      [t.carrera + " de " + t.pc, "carreras"],
-     [t.sem + " de " + GRID.length, "semanas completas"]].forEach(function (x) {
+     [t.sem + " de " + AW.length, AW.length === 1 ? "semana completa" : "semanas completas"]].forEach(function (x) {
       var tile = el("div", "tile");
       tile.appendChild(el("span", "num", x[0]));
       tile.appendChild(el("span", "lab", x[1]));
@@ -3214,7 +3465,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   }
   function renderGymTimes() {
     var rows = [];
-    Object.keys(state.dur).forEach(function (id) { var s = BY[id]; if (s && s.t.type === "lift") rows.push({ fecha: s.fecha, n: s.t.name + " · " + s.w.label, seg: state.dur[id] }); });
+    Object.keys(state.dur).forEach(function (id) { var s = BY[id]; if (s && s.t.type !== "run") rows.push({ fecha: s.fecha, n: s.t.name + " · " + (s.w.ph === "fz" ? "fiestas" : s.w.P.n + ", " + s.w.short), seg: state.dur[id] }); });
     state.libres.forEach(function (r) { if (r.tipo === "gym" && r.seg > 0) rows.push({ fecha: r.fecha, n: "Libre: " + (r.foco || "rutina"), seg: r.seg }); });
     rows.sort(function (a, b) { return a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0; });
     $("gtimes").hidden = rows.length === 0;
@@ -3256,20 +3507,20 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     var W = Math.max(280, box.clientWidth || 320), H = 220, m = { t: 26, r: 8, b: 28, l: 24 };
     box.textContent = "";
     var g = sv("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", role: "img", "aria-label": "Sesiones hechas por semana, de fuerza y de carrera, contra las planeadas" });
-    var n = GRID.length, band = (W - m.l - m.r) / n, bw = Math.min(band * 0.62, 90);
+    var AW = avWeeks(), n = AW.length, band = (W - m.l - m.r) / n, bw = Math.min(band * 0.62, 90);
     function y(v) { return m.t + (H - m.t - m.b) * (1 - v / 5); }
     [0, 1, 2, 3, 4, 5].forEach(function (v) {
       g.appendChild(sv("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, "stroke:var(--line);stroke-width:1"));
     });
     g.appendChild(svText(m.l - 6, y(0) + 4, "0", "end"));
     g.appendChild(svText(m.l - 6, y(5) + 4, "5", "end"));
-    GRID.forEach(function (w, i) {
+    AW.forEach(function (w, i) {
       var c = counts(w), x = m.l + band * i + (band - bw) / 2;
       if (c.fuerza) g.appendChild(sv("rect", { x: x, y: y(c.fuerza), width: bw, height: y(0) - y(c.fuerza) }, "fill:var(--lift)"));
       if (c.carrera) g.appendChild(sv("rect", { x: x, y: y(c.hechas), width: bw, height: y(c.fuerza) - y(c.hechas) }, "fill:var(--run)"));
       g.appendChild(sv("rect", { x: x, y: y(c.plan), width: bw, height: y(0) - y(c.plan) }, "fill:none;stroke:var(--muted);stroke-dasharray:4 3"));
-      g.appendChild(svText(x + bw / 2, y(c.plan) - 8, c.hechas + " de " + c.plan, "middle", "strong"));
-      g.appendChild(svText(x + bw / 2, H - 8, W < 460 ? w.short : w.label));
+      g.appendChild(svText(x + bw / 2, y(c.plan) - 8, band < 44 ? String(c.hechas) : c.hechas + " de " + c.plan, "middle", "strong"));
+      g.appendChild(svText(x + bw / 2, H - 8, band < 44 ? String(w.wi + 1) : W < 460 || n > 4 ? w.short : w.label));
     });
     box.appendChild(g);
   }
