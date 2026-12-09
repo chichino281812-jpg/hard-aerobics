@@ -836,6 +836,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   <div class="viewhead" data-v="guia">
     <h2 class="vt">Guía</h2>
     <p class="vlead acct"><span id="acct"></span> <button type="button" class="linkbtn" id="salir">Salir</button></p>
+    <p class="vlead"><a href="biblioteca/">Biblioteca</a> · <a href="biblioteca/#progs">Programas</a> · <a href="mi-plan/">Mi plan</a></p>
     <p class="vlead"><a href="privacidad.html">Aviso de privacidad</a> · <a href="terminos.html">Términos de uso</a></p>
     <div class="subnav" role="group" aria-label="Qué ver" data-for="guia">
       <button type="button" data-sub="comida">Comida</button>
@@ -931,7 +932,16 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
 <script src="js/carreras.js?v=1209b"></script>
 <script src="js/ruta.js?v=1208g"></script>
 <script src="js/supabase.js"></script>
-<script src="js/cuenta.js?v=1208g"></script>
+<script src="js/cuenta.js?v=1209c"></script>
+<script>
+/* Esta pantalla es el plan personal del dueño; cualquier otra cuenta entra a Mi plan. */
+(function () {
+  var DUENO = "chichino281812@gmail.com";
+  window.claude.use("user").then(function (u) { return u && u.me(); }).then(function (me) {
+    if (me && me.email && me.email.toLowerCase() !== DUENO) location.replace("mi-plan/");
+  }, function () {});
+})();
+</script>
 <script>
 (function () {
   var SOLO = "Descanso completo: 2 a 3 min entre series";
@@ -1643,6 +1653,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     if (hubTick) { clearInterval(hubTick); hubTick = null; }
     fl.textContent = "";
     FREE.forEach(function (f) {
+      if (f.href) { fl.appendChild(slab(f, false, function () { location.href = f.href; })); return; }
       var live = f.k === "gym" ? busyMode === "gym" : busyMode === "run" || busyMode === "pista";
       var r = slab(f, live, function () { openFree(f.k); });
       if (live && f.k !== "gym") {
@@ -1679,6 +1690,8 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     pista: '<g class="ln"><ellipse cx="58" cy="74" rx="56" ry="32"/><ellipse cx="58" cy="74" rx="42" ry="22"/><ellipse cx="58" cy="74" rx="28" ry="12"/><path d="M58 86 V106"/><path d="M92 58 V14"/></g><path class="or" d="M92 14 L114 22 L92 31 Z"/><path class="ac" d="M36 97 l5 -9 M22 91 l6 -8"/><path class="ln" d="M20 22 l0 -10 M15 17 l10 0"/>',
     gym: '<g transform="rotate(-32 60 62)"><g class="ln"><path d="M40 56 H80 V68 H40 Z"/><rect x="80" y="38" width="13" height="48" rx="3"/><rect x="93" y="46" width="11" height="32" rx="3"/><rect x="104" y="55" width="7" height="14" rx="2"/><rect x="16" y="46" width="11" height="32" rx="3"/><rect x="9" y="55" width="7" height="14" rx="2"/></g><rect class="acf" x="27" y="38" width="13" height="48" rx="3"/></g><path class="or" d="M92 96 l8 6 M84 104 l5 9 M100 88 l10 2"/><path class="ln" d="M24 24 l0 -10 M19 19 l10 0 M100 20 l0 -6 M97 17 l6 0"/>',
     rest: '<g class="ln"><path d="M66 22 A38 38 0 1 0 104 76 A30 30 0 1 1 66 22 Z"/><path d="M14 30 H30 L14 48 H30"/><path d="M36 10 H46 L36 22 H46"/></g><path class="or" d="M100 26 l0 -12 M94 20 l12 0"/><path class="ac" d="M108 46 l0 -8 M104 42 l8 0"/>',
+    book: '<g class="ln"><path d="M60 30 Q38 18 12 22 V92 Q38 88 60 100 Q82 88 108 92 V22 Q82 18 60 30 Z"/><path d="M60 30 V100"/><path d="M22 40 Q36 37 50 43 M22 54 Q36 51 50 57 M22 68 Q36 65 50 71"/></g><path class="or" d="M76 36 H92 V66 L84 59 L76 66 Z"/>',
+    steps: '<g class="ln"><path d="M6 100 H34 V76 H62 V52 H90 V28 H114"/><path d="M6 110 H114"/></g><path class="or" d="M100 28 V2 L118 10 L100 18 Z"/><path class="ac" d="M16 90 l6 -8 M44 66 l6 -8 M72 42 l6 -8"/>',
     bolt: '<path class="or" d="M70 6 L30 66 L56 66 L44 114 L92 48 L64 48 Z"/><path class="ln" d="M70 6 L30 66 L56 66 L44 114 L92 48 L64 48 Z"/>'
   };
   function doodle(k) {
@@ -1691,7 +1704,9 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   }
   var FREE = [
     { k: "running", n: "Running", d: "Carrera libre o serie de pista", g: "0:00", dd: "run" },
-    { k: "gym", n: "Gym", d: "Rutinas cortas por objetivo", g: "3×10", dd: "gym" }
+    { k: "gym", n: "Gym", d: "Rutinas cortas por objetivo", g: "3×10", dd: "gym" },
+    { k: "programas", n: "Programas", d: "De 0 a 5 km, primera dominada, box y más", g: "8 sem", dd: "steps", href: "biblioteca/#progs" },
+    { k: "biblioteca", n: "Biblioteca", d: "Yoga, pilates, natación, ballet, bici y meditaciones", g: "214", dd: "book", href: "biblioteca/" }
   ];
   var FREE_RUN = [
     { k: "run", n: "Carrera libre", d: "Cronómetro, distancia y ritmo", g: "0:00", dd: "run" },

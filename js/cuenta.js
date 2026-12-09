@@ -143,6 +143,8 @@
     email: function () { return session ? session.user.email : ""; },
     whenChecked: function () { return checkedP; },
     db: db,
+    /* calls a Supabase Edge Function with this person's session (Mi plan uses it for the AI plan) */
+    fn: function (name, body) { return sb.functions.invoke(name, { body: body }).then(function (r) { if (r.error) { var e = r.error; return (e.context && e.context.json ? e.context.json() : Promise.reject(e)).then(function (j) { var x = new Error((j && j.error) || e.message); x.code = j && j.error; throw x; }, function () { throw e; }); } return r.data; }); },
     salir: function () { return sb.auth.signOut().then(function () { location.reload(); }); }
   };
 

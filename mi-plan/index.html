@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>if (location.protocol === "http:" && /hardaerobics\.club$/.test(location.hostname)) location.replace("https://hardaerobics.club" + location.pathname + location.search + location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi plan · Hard Aerobics</title>
+<meta name="theme-color" content="#f2f1ed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hard Aerobics">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/ha.css?v=1209a">
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <h1><a href="../index.html" aria-label="Hard Aerobics, ir al inicio"><svg class="logo" role="img" aria-label="Hard Aerobics" viewBox="117 94 750 265" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" transform="translate(133.6 243.9)" d="M9.1 0 33.1 -136H67.2L57.9 -83.7H146.1L155.3 -136H189.5L165.6 0H131.4L141.1 -54.8H53L43.3 0ZM178.2 0 269.5 -136H307.9L351.5 0H315.4L307.8 -24.5H230.3L214.3 0ZM247.5 -50.9H300L291.1 -81.9Q290.5 -84 289.5 -87.9Q288.4 -91.8 287.4 -96Q286.4 -100.2 285.5 -103.5Q284.7 -106.8 284.5 -107.6H282.8Q280.5 -103.7 277.6 -98.8Q274.7 -93.8 272 -89.2Q269.2 -84.6 267.5 -81.8ZM364 0 387.9 -136H492.3Q506.8 -136 516 -131.3Q525.1 -126.5 529.5 -118.5Q534 -110.4 534 -100.5Q534 -90.3 530.4 -80.9Q526.8 -71.5 519.6 -64.1Q512.4 -56.7 501.3 -52.3L520 0H483.4L467.7 -47.2H406.4L398.1 0ZM411.1 -74.1H475.8Q482.1 -74.1 487.2 -76.8Q492.3 -79.5 495.3 -84.3Q498.3 -89.1 498.3 -95.4Q498.3 -102 494.3 -105.5Q490.3 -109 482.9 -109H417.4ZM537.1 0 561.1 -136H631Q666 -136 685.4 -121.9Q704.7 -107.7 704.7 -81.2Q704.7 -69.4 702.1 -59.2Q699.4 -49 694.6 -40.5Q687.5 -27.4 675.4 -18.3Q663.3 -9.3 647.6 -4.6Q632 0 613.4 0ZM576 -27H613.8Q624.1 -27 633.1 -29.6Q642.1 -32.1 649.2 -37Q656.3 -41.8 661.1 -49.1Q665.9 -56.3 667.7 -65.7Q668.4 -69.5 668.7 -71.7Q669 -73.9 669.1 -75.3Q669.2 -76.8 669.2 -77.9Q669.2 -88.1 664.1 -95Q659.1 -101.9 649.9 -105.4Q640.7 -109 628.4 -109H590.6Z"/><path fill="currentColor" transform="translate(133.6 332.1)" d="M-2.8 0 48.9 -77H70.6L95.3 0H74.9L70.6 -13.9H26.7L17.7 0ZM36.5 -28.8H66.2L61.1 -46.4Q60.8 -47.5 60.2 -49.7Q59.6 -52 59 -54.3Q58.5 -56.7 58 -58.6Q57.5 -60.4 57.4 -60.9H56.4Q55.2 -58.7 53.5 -55.9Q51.9 -53.1 50.3 -50.5Q48.8 -47.8 47.8 -46.3ZM101.2 0 114.8 -77H193.6L191 -61.7H131.5L128.8 -46.6H181.4L178.7 -31.5H126.1L123.3 -15.3H183.6L181 0ZM191.4 0 205 -77H264Q272.2 -77 277.4 -74.3Q282.6 -71.6 285.1 -67.1Q287.6 -62.5 287.6 -56.9Q287.6 -51.1 285.6 -45.8Q283.6 -40.5 279.5 -36.3Q275.4 -32.1 269.1 -29.6L279.7 0H259L250.1 -26.7H215.4L210.7 0ZM218.1 -41.9H254.7Q258.3 -41.9 261.2 -43.5Q264.1 -45 265.7 -47.7Q267.4 -50.4 267.4 -54Q267.4 -57.7 265.2 -59.7Q262.9 -61.7 258.7 -61.7H221.6ZM395.4 0 408.9 -77H467.7Q474 -77 478.7 -75.1Q483.4 -73.2 486.1 -69.5Q488.7 -65.8 488.7 -60.5Q488.7 -55.2 486.4 -51.1Q484 -46.9 480.3 -44.2Q476.6 -41.5 472.3 -40.3L472.3 -39.8Q477.6 -38.6 480.9 -34.7Q484.3 -30.8 484.3 -24.4Q484.3 -16.3 480.5 -10.9Q476.8 -5.4 470.8 -2.7Q464.7 0 457.9 0ZM417.3 -15H454Q456.8 -15 459.3 -16.1Q461.7 -17.3 463.2 -19.5Q464.7 -21.8 464.7 -25.4Q464.7 -28.3 462.7 -30.1Q460.7 -31.9 456.5 -31.9H420.4ZM422.8 -46.3H457.5Q460 -46.3 461.9 -47Q463.9 -47.7 465.3 -49.1Q466.6 -50.4 467.4 -52.2Q468.2 -54 468.2 -56Q468.2 -59 466.2 -60.6Q464.3 -62.2 460.9 -62.2H425.7ZM489.8 0 503.3 -77H522.7L509.1 0ZM569.3 1.3Q547.4 1.3 536.5 -6.7Q525.6 -14.6 525.6 -29.9Q525.6 -37.9 527.5 -44.7Q529.5 -51.5 532.9 -56.9Q537.2 -63.9 543.9 -68.7Q550.6 -73.4 559.4 -75.9Q568.2 -78.3 578.8 -78.3Q591.4 -78.3 600.6 -75.1Q609.9 -72 615 -66.1Q620.1 -60.2 620.1 -51.9Q620.1 -50.7 620 -49.4Q619.9 -48.1 619.7 -46.8H600.8Q600.9 -47.4 600.9 -48.1Q601 -48.8 601 -49.3Q601 -53.8 598.1 -56.8Q595.3 -59.9 590.1 -61.5Q585 -63 578 -63Q571.5 -63 566.2 -61.4Q560.9 -59.8 556.8 -56.8Q552.7 -53.7 550.1 -49.5Q547.5 -45.3 546.5 -40Q546.2 -38.3 546 -37.2Q545.8 -36 545.7 -35.2Q545.7 -34.3 545.6 -33.7Q545.5 -33.1 545.5 -32.5Q545.5 -26.7 548.3 -22.5Q551.1 -18.3 556.4 -16.1Q561.7 -14 569.3 -14Q577.4 -14 583.6 -15.8Q589.8 -17.6 593.6 -21.2Q597.5 -24.8 598.3 -29.9H616.8Q615.2 -20.3 608.9 -13.3Q602.5 -6.3 592.3 -2.5Q582.2 1.3 569.3 1.3ZM662.4 1.3Q653.7 1.3 646.2 0.4Q638.7 -0.5 633 -2.7Q627.4 -4.9 624.2 -9Q621 -13 621 -19.1Q621 -20.5 621.3 -22.2Q621.5 -23.8 621.9 -25.2H640.9Q640.7 -24.5 640.4 -23.6Q640.2 -22.6 640.2 -21.7Q640.2 -18.7 642.9 -16.9Q645.6 -15.1 650.5 -14.3Q655.4 -13.5 661.9 -13.5Q665.7 -13.5 669.9 -13.8Q674 -14.2 677.5 -15.2Q681.1 -16.1 683.3 -17.9Q685.5 -19.6 685.5 -22.2Q685.5 -24.5 683.2 -25.9Q680.9 -27.4 677.1 -28.3Q673.3 -29.2 668.7 -30Q664.1 -30.7 659.4 -31.6Q653.9 -32.5 648.4 -34Q643 -35.4 638.5 -37.7Q634.1 -39.9 631.4 -43.5Q628.8 -47.1 628.8 -52.5Q628.8 -58.9 631.8 -63.7Q634.8 -68.6 640.4 -71.8Q646 -75 653.8 -76.7Q661.6 -78.3 671.2 -78.3Q680.4 -78.3 687.4 -77.1Q694.4 -75.8 699.1 -73.4Q703.9 -71 706.3 -67.5Q708.8 -63.9 708.8 -59.4Q708.8 -58.6 708.6 -57.3Q708.5 -56.1 708.1 -54.1H689.3Q689.5 -54.9 689.6 -55.4Q689.6 -56 689.6 -56.1Q689.6 -59.5 684.8 -61.6Q679.9 -63.7 671.9 -63.7Q664 -63.7 658.9 -62.7Q653.9 -61.6 651.5 -59.9Q649.2 -58.1 649.2 -55.9Q649.2 -53.7 651.6 -52.4Q653.9 -51.1 657.9 -50.2Q661.9 -49.3 666.9 -48.6Q671.9 -48 677.2 -47Q682.6 -46.1 687.7 -44.7Q692.8 -43.3 697 -41Q701.2 -38.7 703.6 -35.2Q706.1 -31.7 706.1 -26.6Q706.1 -19 702.6 -13.6Q699.2 -8.3 693.2 -5Q687.1 -1.7 679.2 -0.2Q671.3 1.3 662.4 1.3Z"/><filter id="haq" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter><g transform="translate(475.2 293.6) skewX(-9.6) translate(-475.2 -293.6)"><path fill="#ff5a00" fill-rule="evenodd" filter="url(#haq)" d="M412.3 293.6a62.9 49.4 0 1 0 125.7 0a62.9 49.4 0 1 0 -125.7 0zM451.3 288.7a37.7 29.6 0 1 0 75.4 0a37.7 29.6 0 1 0 -75.4 0z"/></g></svg></a></h1>
+    <nav><a href="../biblioteca/">Biblioteca</a></nav>
+  </div>
+
+  <div id="view"><p class="note">Cargando…</p></div>
+</main>
+<script src="../js/supabase.js"></script>
+<script src="../js/cuenta.js?v=1209c"></script>
+<script src="../js/biblioteca.js?v=1209a"></script>
+<script src="../js/programas.js?v=1209a"></script>
+<script src="../js/sesion.js?v=1209b"></script>
+<script src="../js/programa.js?v=1209a"></script>
+<script src="../js/plan-reglas.js?v=1209a"></script>
+<script>
+(function () {
+  "use strict";
+  var H = window.HA, R = window.HA_REGLAS, PG = window.HA_P, el = H.el, view = document.getElementById("view");
+  var BASE = "data/users/x/plan/", db = null;
+  var st = { perfil: {}, plan: null, hechos: {}, step: 0, wk: 1, dia: null, err: "", prog: null, ph: {}, pres: {}, pwk: 0 };
+  function hoy() { return new Date().toISOString().slice(0, 10); }
+  var DN = { casa: "En casa", hiit: "HIIT y funcional", calistenia: "Calistenia", pilates: "Pilates", yoga: "Yoga", movilidad: "Movilidad", ballet: "Ballet", natacion: "Natación", bici: "Bici", box: "Box", correr: "Correr" };
+
+  /* ---------- questionnaire ---------- */
+  var OBJ = [["grasa", "Perder grasa", "Más movimiento y cardio, sin perder músculo"], ["musculo", "Ganar músculo", "Fuerza con volumen y progresión"], ["fuerza", "Más fuerza", "Mover más peso o progresiones más difíciles"],
+    ["condicion", "Mejor condición", "Aguantar más: cardio y resistencia"], ["flexibilidad", "Flexibilidad y movilidad", "Moverte mejor y sin rigidez"], ["salud", "Salud y bienestar", "Un poco de todo, a tu ritmo"], ["tecnica", "Mejorar en mi disciplina", "Ballet, natación, box, bici o lo que practiques"]];
+  var EQ = [["tapete", "Tapete"], ["mancuernas", "Mancuernas"], ["kettlebell", "Kettlebell"], ["liga", "Ligas"], ["barra", "Barra de dominadas"], ["paralelas", "Paralelas"], ["cuerda", "Cuerda para saltar"], ["balon", "Balón medicinal"], ["bloque", "Bloque de yoga"], ["alberca", "Alberca"], ["bici", "Bicicleta"], ["rodillo", "Bici fija o rodillo"], ["costal", "Costal"], ["guantes", "Guantes y vendas"]];
+  var AERO = ["Me canso caminando menos de 10 minutos", "Camino 20 a 30 minutos sin problema", "Troto o pedaleo 10 a 20 minutos seguidos", "Troto o pedaleo 30 minutos o más", "Corro 5 km o más, o hago cardio intenso seguido"];
+  var FUER = ["Ninguna lagartija todavía", "1 a 5 lagartijas, o varias con rodillas apoyadas", "6 a 15 lagartijas seguidas", "Más de 15 lagartijas, o entreno con pesas"];
+  var EXP = ["Nunca he entrenado", "Entrené antes y estoy regresando", "Entreno constante desde hace 6 meses o más", "Entreno constante desde hace 2 años o más"];
+  var PARQ = [["q1", "¿Algún médico te ha dicho que tienes un problema del corazón o presión alta?"], ["q2", "¿Sientes dolor en el pecho al hacer actividad física o en reposo?"],
+    ["q3", "¿Has perdido el equilibrio por mareo o has perdido el conocimiento en el último año?"], ["q4", "¿Tienes otra enfermedad crónica diagnosticada, como diabetes o asma?"],
+    ["q5", "¿Tomas medicamentos para una enfermedad crónica?"], ["q6", "¿Tienes una lesión o problema de huesos, articulaciones o músculos que empeore con el ejercicio?"], ["q7", "¿Algún médico te ha dicho que solo hagas actividad física supervisada?"]];
+  var STEPS = ["Tú", "Objetivo", "Disciplinas", "Tiempo", "Equipo", "Tu base", "Salud"];
+
+  function opt(type, name, value, label, small, checked, onChange) {
+    var l = el("label", "opt" + (checked ? " on" : ""));
+    var i = el("input"); i.type = type; i.name = name; i.value = value; i.checked = !!checked;
+    i.addEventListener("change", function () { onChange(i.checked); });
+    var s = el("span"); s.appendChild(el("b", "", label)); if (small) s.appendChild(el("small", "", small));
+    l.appendChild(i); l.appendChild(s);
+    return l;
+  }
+  function radios(name, list, cur, set) {
+    var f = el("fieldset");
+    list.forEach(function (o, i) {
+      var v = Array.isArray(o) ? o[0] : i, lab = Array.isArray(o) ? o[1] : o, sm = Array.isArray(o) ? o[2] : null;
+      f.appendChild(opt("radio", name, v, lab, sm, cur === v, function () { set(v); qRender(); }));
+    });
+    return f;
+  }
+  function field(label, node) { var q = el("div", "q"); var l = el("label", "", label); q.appendChild(l); q.appendChild(node); return q; }
+  function numInp(key, ph, min, max) {
+    var i = el("input", "inp"); i.type = "number"; i.inputMode = "numeric"; i.min = min; i.max = max; i.placeholder = ph;
+    if (st.perfil[key] != null) i.value = st.perfil[key];
+    i.addEventListener("input", function () { var v = Number(i.value); st.perfil[key] = i.value === "" ? null : v; });
+    return i;
+  }
+  function qRender() {
+    var p = st.perfil, k = st.step;
+    view.textContent = "";
+    var s = el("section", "sec");
+    if (k === 0 && !st.plan) s.appendChild(el("h2", "vt", "Arma tu plan"));
+    var bar = el("div", "steps"); STEPS.forEach(function (n, i) { bar.appendChild(el("i", i <= k ? "on" : "")); }); s.appendChild(bar);
+    s.appendChild(el("p", "kicker", "Paso " + (k + 1) + " de " + STEPS.length + " · " + STEPS[k]));
+    if (k === 0) {
+      s.appendChild(el("p", "lead", "Contesta unas preguntas y te armo un plan de 4 semanas según tu edad, tu objetivo y tu base de fuerza y de cardio."));
+      if (!st.plan) { var pp = el("p", "note"); pp.appendChild(document.createTextNode("¿Quieres mejorar en algo concreto, como correr 5 km o hacer tu primera dominada? ")); var pa = el("a", "", "Mira los programas"); pa.href = "../biblioteca/#progs"; pp.appendChild(pa); s.appendChild(pp); }
+      var n = el("input", "inp"); n.type = "text"; n.maxLength = 30; n.placeholder = "¿Cómo te llamo?"; n.value = p.nombre || ""; n.autocomplete = "given-name";
+      n.addEventListener("input", function () { p.nombre = n.value.trim(); });
+      s.appendChild(field("Tu nombre", n));
+      s.appendChild(field("Edad", numInp("edad", "Años", 13, 100)));
+      var sx = el("div", "q"); sx.appendChild(el("legend", "", "Sexo"));
+      sx.appendChild(radios("sexo", [["mujer", "Mujer"], ["hombre", "Hombre"], ["nd", "Prefiero no decir"]], p.sexo, function (v) { p.sexo = v; }));
+      s.appendChild(sx);
+      var two = el("div", "two"); two.appendChild(numInp("cm", "Estatura (cm)", 120, 230)); two.appendChild(numInp("kg", "Peso (kg)", 30, 250));
+      s.appendChild(field("Estatura y peso (opcional)", two));
+    } else if (k === 1) {
+      var q1 = el("div", "q"); q1.appendChild(el("legend", "", "¿Qué quieres lograr?"));
+      q1.appendChild(radios("obj", OBJ, p.obj, function (v) { p.obj = v; })); s.appendChild(q1);
+      if (["grasa", "musculo", "fuerza"].indexOf(p.obj) >= 0) {
+        var q2 = el("div", "q"); q2.appendChild(el("legend", "", "¿Dónde quieres más énfasis?"));
+        q2.appendChild(radios("enfoque", [["parejo", "Parejo, todo el cuerpo"], ["piernas", "Piernas y glúteo"], ["torso", "Torso y brazos"]], p.enfoque || "parejo", function (v) { p.enfoque = v; }));
+        s.appendChild(q2);
+      }
+    } else if (k === 2) {
+      var q3 = el("div", "q"); q3.appendChild(el("legend", "", "¿Qué te gustaría hacer? Elige hasta 3"));
+      var f = el("fieldset"); p.disc = p.disc || [];
+      H.B.disc.forEach(function (d) {
+        f.appendChild(opt("checkbox", "disc", d.id, d.n, d.s, p.disc.indexOf(d.id) >= 0, function (on) {
+          p.disc = p.disc.filter(function (x) { return x !== d.id; }); if (on) p.disc.push(d.id); if (p.disc.length > 3) p.disc.shift(); qRender();
+        }));
+      });
+      q3.appendChild(f); s.appendChild(q3);
+      if (p.disc.indexOf("natacion") >= 0) {
+        var qn = el("div", "q"); qn.appendChild(el("legend", "", "¿Nadas 25 m seguidos sin ayuda?"));
+        qn.appendChild(radios("nada", [[true, "Sí"], [false, "Todavía no"]], p.nada25, function (v) { p.nada25 = v; })); s.appendChild(qn);
+      }
+      if (p.disc.indexOf("ballet") >= 0) {
+        var qb = el("div", "q"); qb.appendChild(el("legend", "", "¿Cuánta experiencia tienes en ballet?"));
+        qb.appendChild(radios("ballet", [[0, "Nunca he tomado clases"], [1, "Tomé clases antes"], [2, "Bailo o tomo clases ahora"]], p.ballet, function (v) { p.ballet = v; })); s.appendChild(qb);
+      }
+    } else if (k === 3) {
+      var qd = el("div", "q"); qd.appendChild(el("legend", "", "¿Cuántos días a la semana puedes entrenar?"));
+      var cd = el("div", "chips"); [2, 3, 4, 5, 6].forEach(function (n) { var b = el("button", "chip", n + " días"); b.type = "button"; b.setAttribute("aria-pressed", String(p.dias === n)); b.addEventListener("click", function () { p.dias = n; qRender(); }); cd.appendChild(b); });
+      qd.appendChild(cd); s.appendChild(qd);
+      var qm = el("div", "q"); qm.appendChild(el("legend", "", "¿Cuánto tiempo por sesión?"));
+      var cm = el("div", "chips"); [20, 30, 45, 60, 75].forEach(function (n) { var b = el("button", "chip", n + " min"); b.type = "button"; b.setAttribute("aria-pressed", String(p.min === n)); b.addEventListener("click", function () { p.min = n; qRender(); }); cm.appendChild(b); });
+      qm.appendChild(cm); s.appendChild(qm);
+    } else if (k === 4) {
+      var qe = el("div", "q"); qe.appendChild(el("legend", "", "¿Qué tienes a la mano?"));
+      qe.appendChild(el("p", "note", "Sin equipo también se puede: casi todo tiene versión con peso corporal."));
+      var fe = el("fieldset"); p.eq = p.eq || [];
+      EQ.forEach(function (o) { fe.appendChild(opt("checkbox", "eq", o[0], o[1], null, p.eq.indexOf(o[0]) >= 0, function (on) { p.eq = p.eq.filter(function (x) { return x !== o[0]; }); if (on) p.eq.push(o[0]); qRender(); })); });
+      qe.appendChild(fe); s.appendChild(qe);
+    } else if (k === 5) {
+      var qa = el("div", "q"); qa.appendChild(el("legend", "", "Tu base de cardio"));
+      qa.appendChild(radios("aero", AERO, p.aero, function (v) { p.aero = v; })); s.appendChild(qa);
+      var qf = el("div", "q"); qf.appendChild(el("legend", "", "Tu base de fuerza"));
+      qf.appendChild(radios("fuerza", FUER, p.fuerza, function (v) { p.fuerza = v; })); s.appendChild(qf);
+      var qx = el("div", "q"); qx.appendChild(el("legend", "", "Tu experiencia"));
+      qx.appendChild(radios("exp", EXP, p.exp, function (v) { p.exp = v; })); s.appendChild(qx);
+    } else {
+      s.appendChild(el("p", "lead", "Estas preguntas son para cuidarte: si alguna es sí, el plan va más suave y te pedimos consultar a tu médico antes de empezar."));
+      p.salud = p.salud || {};
+      var qs = PARQ.slice();
+      if (p.sexo !== "hombre" && Number(p.edad) >= 14 && Number(p.edad) <= 55) qs.push(["emb", "¿Estás embarazada o tuviste un bebé en los últimos 6 meses?"]);
+      qs.forEach(function (q) {
+        var r = el("div", "yn"); r.appendChild(el("p", "", q[1]));
+        var sg = el("div", "seg");
+        [[true, "Sí"], [false, "No"]].forEach(function (o) {
+          var b = el("button", "", o[1]); b.type = "button"; b.setAttribute("aria-pressed", String(p.salud[q[0]] === o[0]));
+          b.addEventListener("click", function () { p.salud[q[0]] = o[0]; qRender(); });
+          sg.appendChild(b);
+        });
+        r.appendChild(sg); s.appendChild(r);
+      });
+      var t = el("textarea", "inp"); t.maxLength = 240; t.placeholder = "Lesiones o molestias, por ejemplo: rodilla derecha, espalda baja. Déjalo vacío si no hay."; t.value = p.lesion || "";
+      t.addEventListener("input", function () { p.lesion = t.value.trim(); });
+      s.appendChild(field("Lesiones o molestias (opcional)", t));
+      s.appendChild(el("p", "note", "Tus respuestas se guardan en tu cuenta y solo tú las ves. La app no da diagnósticos ni sustituye a tu médico."));
+    }
+    if (st.err) s.appendChild(el("p", "note bad", st.err));
+    var btns = el("div", "btns");
+    if (k > 0 || st.plan || st.prog) { var bk = el("button", "btn", k > 0 ? "Atrás" : "Cancelar"); bk.type = "button"; bk.addEventListener("click", function () { st.err = ""; if (k > 0) { st.step--; qRender(); } else planView(); }); btns.appendChild(bk); }
+    s.appendChild(btns);
+    var go = el("button", "go", k < STEPS.length - 1 ? "Siguiente" : "Armar mi plan"); go.type = "button";
+    go.addEventListener("click", function () {
+      var e = valid(k);
+      st.err = e; if (e) { qRender(); return; }
+      if (k < STEPS.length - 1) { st.step++; qRender(); window.scrollTo(0, 0); } else armar();
+    });
+    s.insertBefore(go, btns);
+    view.appendChild(s);
+  }
+  function valid(k) {
+    var p = st.perfil;
+    if (k === 0) {
+      if (!(p.edad >= 1)) return "Escribe tu edad.";
+      if (p.edad < 13) return "Mi plan es para mayores de 13 años. Si eres menor, entrena con un adulto o un entrenador.";
+      if (p.edad > 100) return "Revisa tu edad.";
+      if (!p.sexo) return "Elige una opción.";
+    }
+    if (k === 1 && !p.obj) return "Elige tu objetivo.";
+    if (k === 2 && p.disc && p.disc.indexOf("natacion") >= 0 && p.nada25 == null) return "Dime si nadas 25 m sin ayuda.";
+    if (k === 3 && !(p.dias && p.min)) return "Elige días y tiempo por sesión.";
+    if (k === 5 && (p.aero == null || p.fuerza == null || p.exp == null)) return "Contesta las tres preguntas.";
+    if (k === 6) { var miss = PARQ.some(function (q) { return p.salud[q[0]] == null; }); if (miss) return "Contesta todas las preguntas de salud."; }
+    return "";
+  }
+
+  /* ---------- making the plan ---------- */
+  function armar() {
+    view.textContent = "";
+    var s = el("section", "sec");
+    s.appendChild(el("h2", "vt", "Armando tu plan…"));
+    s.appendChild(el("p", "lead", "Revisando tu base, tu edad y tu objetivo para escoger los ejercicios. Tarda unos segundos."));
+    view.appendChild(s);
+    var p = st.perfil, ev = R.evaluar(p);
+    var ia = new Promise(function (ok, no) {
+      setTimeout(function () { no(new Error("tarda")); }, 90000);
+      try { window.haCuenta.fn("plan-ia", { perfil: p }).then(ok, no); } catch (e) { no(e); }
+    });
+    ia.then(function (r) { if (!r || !r.plan || !r.plan.dias || !r.plan.dias.length) throw new Error("vacio"); r.plan.fuente = "ia"; return r.plan; })
+      .catch(function (e) { var pl = R.generar(p); pl.motivo = (e && (e.code || e.message)) || "error"; return pl; })
+      .then(function (pl) {
+        pl.id = new Date().toISOString().slice(0, 10) + "-" + Date.now().toString(36);
+        pl.avisos = (pl.avisos || []);
+        ev.avisos.forEach(function (a) { if (pl.avisos.indexOf(a) < 0) pl.avisos.unshift(a); });
+        st.plan = pl; st.wk = 1;
+        return Promise.all([db.doc(BASE + "miplan/actual").set(pl), db.doc(BASE + "miplan/perfil").set(p)]).catch(function () { st.saveErr = true; });
+      }).then(planView);
+  }
+
+  /* ---------- plan ---------- */
+  function key(w, i) { return st.plan.id + "_" + w + "_" + i; }
+  function nextOpen() {
+    for (var w = 1; w <= 4; w++) for (var i = 0; i < st.plan.dias.length; i++) if (!st.hechos[key(w, i)]) return { w: w, i: i };
+    return null;
+  }
+  function planView() {
+    st.dia = null;
+    var pl = st.plan; if (!pl) { if (st.prog && PG.byId[st.prog.id]) { soloPrograma(); return; } st.step = 0; qRender(); return; }
+    view.textContent = "";
+    var s = el("section", "sec");
+    var nm = st.perfil.nombre ? st.perfil.nombre.split(" ")[0] : "";
+    s.appendChild(el("h2", "vt", nm ? "Tu plan, " + nm : "Tu plan"));
+    s.appendChild(el("p", "kicker", (pl.fuente === "ia" ? "Hecho con IA para ti" : "Plan base") + " · 4 semanas · " + pl.dias.length + " días por semana · nivel " + ["", "básico", "intermedio", "avanzado"][pl.nivel || 1]));
+    if (pl.resumen) s.appendChild(el("p", "lead", pl.resumen));
+    if (st.saveErr) s.appendChild(el("p", "note bad", "No se pudo guardar tu plan en la cuenta. Revisa tu conexión y vuelve a armarlo."));
+    (pl.avisos || []).forEach(function (a) { var w = el("div", "warn"); w.appendChild(el("span", "", a)); s.appendChild(w); });
+    var tot = pl.dias.length * 4, hechos = 0;
+    for (var w = 1; w <= 4; w++) for (var i = 0; i < pl.dias.length; i++) if (st.hechos[key(w, i)]) hechos++;
+    var pr = el("div", "q"); pr.appendChild(el("p", "note", hechos + " de " + tot + " sesiones hechas"));
+    var pb = el("div", "prog"), pi = el("i"); pi.style.width = (hechos / tot * 100) + "%"; pb.appendChild(pi); pr.appendChild(pb); s.appendChild(pr);
+    view.appendChild(s);
+    progCard();
+    var nx = nextOpen();
+    if (nx) {
+      var s0 = el("section", "sec"), d0 = pl.dias[nx.i];
+      s0.appendChild(el("p", "kicker", "Lo que sigue · Semana " + nx.w + ", día " + (nx.i + 1)));
+      s0.appendChild(el("h3", "h2", d0.titulo));
+      var g = el("button", "go", "Empezar"); g.type = "button"; g.addEventListener("click", function () { openDia(nx.w, nx.i); });
+      s0.appendChild(g);
+      view.appendChild(s0);
+    } else {
+      var s1 = el("section", "sec"); s1.appendChild(el("h3", "h2", "¡Terminaste las 4 semanas!")); s1.appendChild(el("p", "lead", "Actualiza tus respuestas y arma el siguiente plan: va a subir de nivel contigo."));
+      view.appendChild(s1);
+    }
+    var s2 = el("section", "sec");
+    var tabs = el("div", "chips");
+    for (var k = 1; k <= 4; k++) (function (k) { var b = el("button", "chip", "Semana " + k); b.type = "button"; b.setAttribute("aria-pressed", String(st.wk === k)); b.addEventListener("click", function () { st.wk = k; planView(); }); tabs.appendChild(b); })(k);
+    s2.appendChild(tabs);
+    if (pl.progresion && pl.progresion[st.wk - 1]) s2.appendChild(el("p", "note", pl.progresion[st.wk - 1]));
+    var days = el("div", "days");
+    pl.dias.forEach(function (d, i) {
+      var done = !!st.hechos[key(st.wk, i)], isNext = nx && nx.w === st.wk && nx.i === i;
+      var b = el("button", "day" + (done ? " done" : "") + (isNext ? " next" : "")); b.type = "button";
+      b.appendChild(el("span", "ck", done ? "✓" : String(i + 1)));
+      var tx = el("span", "tx"); tx.appendChild(el("b", "", d.titulo)); tx.appendChild(el("span", "", (DN[d.d] || d.d) + " · " + d.min + " min"));
+      b.appendChild(tx); b.appendChild(el("i", "", "›"));
+      b.addEventListener("click", function () { openDia(st.wk, i); });
+      days.appendChild(b);
+    });
+    s2.appendChild(days);
+    view.appendChild(s2);
+    recos();
+    var s3 = el("section", "sec");
+    var redo = el("button", "btn", "Actualizar mis respuestas y rehacer el plan"); redo.type = "button";
+    redo.addEventListener("click", function () { st.step = 0; qRender(); });
+    s3.appendChild(redo);
+    s3.appendChild(el("p", "note", "Antes de empezar un programa nuevo, sobre todo con una condición de salud o una lesión, consulta con tu médico. Si algo duele, para y usa la variante fácil."));
+    view.appendChild(s3);
+    window.scrollTo(0, 0);
+  }
+
+  function openDia(w, i) { st.dia = { w: w, i: i }; diaView(); window.scrollTo(0, 0); }
+  function diaView() {
+    var pl = st.plan, w = st.dia.w, i = st.dia.i, d = pl.dias[i], k = key(w, i), done = !!st.hechos[k];
+    view.textContent = "";
+    var s = el("section", "sec");
+    var bk = el("button", "back", "‹ Tu plan"); bk.type = "button"; bk.addEventListener("click", planView); s.appendChild(bk);
+    s.appendChild(el("p", "kicker", "Semana " + w + " · Día " + (i + 1) + " · " + (DN[d.d] || d.d) + " · " + d.min + " min"));
+    s.appendChild(el("h2", "vt", d.titulo));
+    if (pl.progresion && pl.progresion[w - 1]) s.appendChild(el("p", "note", pl.progresion[w - 1]));
+    var tg = el("button", done ? "btn done" : "btn", done ? "Hecho ✓" : "Marcar como hecho"); tg.type = "button";
+    tg.addEventListener("click", function () { setDone(k, !st.hechos[k]); });
+    s.appendChild(tg);
+    view.appendChild(s);
+    var tipo = R.TIPO[d.d];
+    if (tipo !== "flex") { var sm = el("section", "sec"); sm.appendChild(el("p", "kicker", "Antes de empezar (opcional)")); sm.appendChild(H.medPlayer(H.MEDIT[0])); view.appendChild(sm); }
+    var sw = el("section", "sec");
+    sw.appendChild(el("h3", "h2", "Calentamiento"));
+    sw.appendChild(el("p", "", d.calentamiento || "5 a 8 min de movilidad o cardio suave."));
+    var lk = el("a", "yt", "Ver la rutina de movilidad diaria"); lk.href = "../biblioteca/#r=mov-diaria"; sw.appendChild(lk);
+    view.appendChild(sw);
+    var sb = el("section", "sec");
+    var hasMusic = d.bloques.some(function (b) { return b.musica; }), mus = hasMusic ? (d.d === "yoga" && /dormir/i.test(d.titulo) ? "calma" : "flujo") : null;
+    if (hasMusic) { var mp = el("div"); var drawM = function (c) { mus = c; mp.textContent = ""; mp.appendChild(H.musicPicker(c, drawM)); }; drawM(mus); sb.appendChild(mp); }
+    var blocks = el("div", "days");
+    H.renderBlocks(blocks, R.semana(d.bloques, w), { get musica() { return mus; }, onDone: function () { setDone(k, true); } });
+    sb.appendChild(blocks);
+    sb.appendChild(el("p", "note", "Toca cualquier ejercicio para ver cómo se hace y su variante fácil."));
+    view.appendChild(sb);
+    var sc = el("section", "sec");
+    sc.appendChild(el("h3", "h2", "Para cerrar"));
+    sc.appendChild(el("p", "", d.cierre || "Estira 3 a 5 minutos."));
+    sc.appendChild(H.medPlayer(tipo === "flex" ? H.MEDIT[3] : H.MEDIT[2]));
+    var tg2 = el("button", done ? "btn done" : "btn primary", done ? "Hecho ✓" : "Terminé: marcar como hecho"); tg2.type = "button";
+    tg2.addEventListener("click", function () { setDone(k, !st.hechos[k]); });
+    sc.appendChild(tg2);
+    view.appendChild(sc);
+  }
+  function setDone(k, v) {
+    if (v) st.hechos[k] = true; else delete st.hechos[k];
+    var ref = db.doc(BASE + "mihecho/" + k);
+    (v ? ref.set({ hecho: true, fecha: new Date().toISOString().slice(0, 10) }) : ref.delete()).catch(function () {});
+    if (st.dia) diaView(); else planView();
+  }
+
+  /* ---------- programas ---------- */
+  function progCard() {
+    var p = st.prog && PG.byId[st.prog.id]; if (!p) return;
+    var s = el("section", "sec"), tot = PG.total(p), n = PG.hechos(p, st.ph), nx = PG.next(p, st.ph);
+    s.appendChild(el("p", "kicker", "Tu programa · " + PG.semTxt(p)));
+    s.appendChild(el("h3", "h2", p.n));
+    var pr = el("div", "q"); pr.appendChild(el("p", "note", (nx ? "Semana " + nx.w + " de " + p.sem.length + " · " : "") + n + " de " + tot + " sesiones hechas"));
+    var pb = el("div", "prog"), pi = el("i"); pi.style.width = (n / tot * 100) + "%"; pb.appendChild(pi); pr.appendChild(pb); s.appendChild(pr);
+    if (nx) {
+      var x = p.sem[nx.w - 1].s[nx.i];
+      var g = el("button", "go", "Sigue: " + x.t); g.type = "button"; g.addEventListener("click", function () { location.hash = "prog=" + p.id + "&s=" + nx.w + "-" + nx.i; });
+      s.appendChild(g);
+    } else s.appendChild(el("p", "note ok", "¡Terminaste el programa! Mira cuánto mejoraste."));
+    var v = el("button", "linkbtn", "Ver el programa completo"); v.type = "button"; v.addEventListener("click", function () { location.hash = "prog=" + p.id; });
+    s.appendChild(v);
+    view.appendChild(s);
+  }
+  function recos() {
+    var list = PG.recomendar(st.perfil, R.evaluar(st.perfil)).filter(function (p) { return !st.prog || p.id !== st.prog.id; }).slice(0, 3);
+    if (!list.length) return;
+    var s = el("section", "sec");
+    s.appendChild(el("h3", "h2", st.prog ? "Otros programas para ti" : "Programas para ti"));
+    s.appendChild(el("p", "lead", "Para mejorar en algo concreto semana a semana, con una prueba al empezar y otra al final."));
+    var l = el("div", "list");
+    list.forEach(function (p) { l.appendChild(PG.row(p, function () { st.pwk = 0; location.hash = "prog=" + p.id; })); });
+    s.appendChild(l);
+    var a = el("a", "yt", "Ver todos los programas"); a.href = "../biblioteca/#progs"; s.appendChild(a);
+    view.appendChild(s);
+  }
+  function soloPrograma() {
+    view.textContent = "";
+    var s = el("section", "sec");
+    s.appendChild(el("h2", "vt", st.perfil.nombre ? "Hola, " + st.perfil.nombre.split(" ")[0] : "Mi plan"));
+    view.appendChild(s);
+    progCard();
+    var s2 = el("section", "sec");
+    s2.appendChild(el("h3", "h2", "¿También quieres un plan semanal?"));
+    s2.appendChild(el("p", "lead", "Contesta 7 pasos y te armo una semana a tu medida, según tu edad, tu base y tu equipo. Puedes llevarlo junto con tu programa."));
+    var b = el("button", "btn primary", "Armar mi plan"); b.type = "button"; b.addEventListener("click", function () { st.step = 0; qRender(); });
+    s2.appendChild(b);
+    view.appendChild(s2);
+    window.scrollTo(0, 0);
+  }
+  function progView(id) {
+    var p = PG.byId[id]; if (!p) { location.hash = ""; return; }
+    var activo = st.prog && st.prog.id === id, nx = PG.next(p, st.ph);
+    if (!st.pwk || st.pwkId !== id) { st.pwk = nx ? nx.w : p.sem.length; st.pwkId = id; }
+    view.textContent = "";
+    var s = el("section", "sec");
+    var bk = el("button", "back", "‹ Mi plan"); bk.type = "button"; bk.addEventListener("click", function () { location.hash = ""; }); s.appendChild(bk);
+    PG.header(p, s);
+    if (activo) {
+      var tot = PG.total(p), n = PG.hechos(p, st.ph);
+      var pr = el("div", "q"); pr.appendChild(el("p", "note", "Empezaste el " + fecha(st.prog.inicio) + " · " + n + " de " + tot + " sesiones hechas"));
+      var pb = el("div", "prog"), pi = el("i"); pi.style.width = (n / tot * 100) + "%"; pb.appendChild(pi); pr.appendChild(pb); s.appendChild(pr);
+      if (nx) { var g = el("button", "go", "Sigue: " + p.sem[nx.w - 1].s[nx.i].t); g.type = "button"; g.addEventListener("click", function () { location.hash = "prog=" + id + "&s=" + nx.w + "-" + nx.i; }); s.appendChild(g); }
+    } else {
+      if (st.prog && PG.byId[st.prog.id]) s.appendChild(el("p", "note", "Ahora llevas «" + PG.byId[st.prog.id].n + "». Si cambias, tu avance de ese programa se queda guardado por si regresas."));
+      var go = el("button", "go", st.prog ? "Cambiar a este programa" : "Empezar este programa"); go.type = "button";
+      go.addEventListener("click", function () {
+        st.prog = { id: id, inicio: hoy() }; st.pwk = 0;
+        db.doc(BASE + "programa/actual").set(st.prog).catch(function () { st.saveErr = true; });
+        progView(id);
+      });
+      s.appendChild(go);
+    }
+    view.appendChild(s);
+    var s2 = el("section", "sec");
+    s2.appendChild(el("h3", "h2", activo ? "Tu avance" : "Cómo vas a medir tu avance"));
+    s2.appendChild(PG.pruebas(p, st.pres));
+    view.appendChild(s2);
+    var s3 = el("section", "sec");
+    s3.appendChild(el("h3", "h2", "Semana por semana"));
+    s3.appendChild(PG.weeks(p, { wk: st.pwk, done: st.ph, next: activo ? nx : null, onWeek: function (k) { st.pwk = k; progView(id); }, onOpen: function (w, i) { location.hash = "prog=" + id + "&s=" + w + "-" + i; } }));
+    view.appendChild(s3);
+    if (activo) {
+      var s4 = el("section", "sec");
+      var q = el("button", "linkbtn", "Dejar este programa"); q.type = "button";
+      q.addEventListener("click", function () { st.prog = null; db.doc(BASE + "programa/actual").delete().catch(function () {}); location.hash = ""; });
+      s4.appendChild(q);
+      s4.appendChild(el("p", "note", "Tus sesiones hechas y tus pruebas se quedan guardadas."));
+      view.appendChild(s4);
+    }
+    window.scrollTo(0, 0);
+  }
+  function fecha(iso) { try { return new Date(iso + "T12:00:00").toLocaleDateString("es-MX", { day: "numeric", month: "long" }); } catch (e) { return iso; } }
+  function progSes(id, w, i) {
+    var p = PG.byId[id]; if (!p || !p.sem[w - 1] || !p.sem[w - 1].s[i]) { location.hash = ""; return; }
+    var x = p.sem[w - 1].s[i], k = PG.key(p, w, i), activo = st.prog && st.prog.id === id, done = !!st.ph[k];
+    st.pwk = w; st.pwkId = id;
+    view.textContent = "";
+    var s = el("section", "sec");
+    var bk = el("button", "back", "‹ " + p.n); bk.type = "button"; bk.addEventListener("click", function () { location.hash = "prog=" + id; }); s.appendChild(bk);
+    s.appendChild(el("p", "kicker", "Semana " + w + " de " + p.sem.length + " · Sesión " + (i + 1) + " · " + x.min + " min"));
+    s.appendChild(el("h2", "vt", x.t));
+    s.appendChild(el("p", "note", p.sem[w - 1].f));
+    if (activo) {
+      var tg = el("button", done ? "btn done" : "btn", done ? "Hecha ✓" : "Marcar como hecha"); tg.type = "button";
+      tg.addEventListener("click", function () { setProgDone(p, w, i, !st.ph[k]); });
+      s.appendChild(tg);
+    } else {
+      var a = el("button", "linkbtn", "Empieza este programa para guardar tu avance"); a.type = "button"; a.addEventListener("click", function () { location.hash = "prog=" + id; }); s.appendChild(a);
+    }
+    view.appendChild(s);
+    if (x.prueba && activo) {
+      var sp = el("section", "sec"), pk = PG.pruebaKeys(p), fin = k !== pk.ini;
+      sp.appendChild(PG.pruebaForm(p, { final: fin, saved: !!st.pres[k], vals: st.pres[k] && st.pres[k].vals, prev: fin && st.pres[pk.ini] ? st.pres[pk.ini].vals : null, onSave: function (vals) {
+        st.pres[k] = { vals: vals, fecha: hoy() };
+        if (!st.ph[k]) { st.ph[k] = true; db.doc(BASE + "proghecho/" + k).set({ hecho: true, fecha: hoy() }).catch(function () {}); }
+        return db.doc(BASE + "prueba/" + k).set(st.pres[k]).then(function () { var y = window.scrollY; progSes(id, w, i); window.scrollTo(0, y); });
+      } }));
+      view.appendChild(sp);
+    }
+    PG.sesion(p, w, i, { onDone: activo ? function () { setProgDone(p, w, i, true); } : null }, view);
+    if (activo) {
+      var sc = el("section", "sec");
+      var tg2 = el("button", done ? "btn done" : "btn primary", done ? "Hecha ✓" : "Terminé: marcar como hecha"); tg2.type = "button";
+      tg2.addEventListener("click", function () { setProgDone(p, w, i, !st.ph[k]); });
+      sc.appendChild(tg2);
+      view.appendChild(sc);
+    }
+  }
+  function setProgDone(p, w, i, v) {
+    var k = PG.key(p, w, i);
+    if (v) st.ph[k] = true; else delete st.ph[k];
+    var ref = db.doc(BASE + "proghecho/" + k);
+    (v ? ref.set({ hecho: true, fecha: hoy() }) : ref.delete()).catch(function () {});
+    if (!v) { progSes(p.id, w, i); return; }
+    st.pwk = 0; // la vista del programa salta a la semana de la siguiente sesión
+    if (location.hash === "#prog=" + p.id) progView(p.id); else location.hash = "prog=" + p.id;
+  }
+  function route() {
+    var h = location.hash.replace(/^#/, ""), m;
+    if ((m = /^prog=([\w-]+)&s=(\d+)-(\d+)$/.exec(h))) progSes(m[1], Number(m[2]), Number(m[3]));
+    else if ((m = /^prog=([\w-]+)$/.exec(h))) progView(m[1]);
+    else if (st.plan || st.prog) planView();
+    else qRender();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- start ---------- */
+  window.claude.use("db").then(function (d) {
+    db = d;
+    return Promise.all([db.doc(BASE + "miplan/actual").get(), db.doc(BASE + "miplan/perfil").get(), db.collection(BASE + "mihecho").get(),
+      db.doc(BASE + "programa/actual").get(), db.collection(BASE + "proghecho").get(), db.collection(BASE + "prueba").get()]);
+  }).then(function (r) {
+    st.plan = r[0].exists ? r[0].data() : null;
+    st.perfil = r[1].exists ? r[1].data() || {} : {};
+    r[2].docs.forEach(function (x) { if (x.data() && x.data().hecho) st.hechos[x.id] = true; });
+    st.prog = r[3].exists ? r[3].data() : null;
+    r[4].docs.forEach(function (x) { if (x.data() && x.data().hecho) st.ph[x.id] = true; });
+    r[5].docs.forEach(function (x) { if (x.data()) st.pres[x.id] = x.data(); });
+    route();
+    window.addEventListener("hashchange", route);
+  }).catch(function () {
+    view.textContent = "";
+    var p = el("p", "note bad", "No se pudo cargar tu plan. Revisa tu conexión. ");
+    var b = el("button", "linkbtn", "Reintentar"); b.type = "button"; b.addEventListener("click", function () { location.reload(); });
+    p.appendChild(b); view.appendChild(p);
+  });
+})();
+</script>
+</body>
+</html>
