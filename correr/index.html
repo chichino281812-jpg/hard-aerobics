@@ -113,6 +113,9 @@ select { width: 100%; min-height: 52px; border-radius: 14px; border: 0; backgrou
 .pbar { position: relative; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--on-slab) 18%, transparent); overflow: hidden; }
 .pbar i { display: block; height: 100%; width: 0; background: var(--run); border-radius: inherit; transition: width 0.6s linear; }
 .pbar b { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--slab); }
+.kmchk { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; line-height: 1.4; color: var(--muted); padding: 4px 0 2px; cursor: pointer; }
+.kmchk b { color: var(--ink); font-weight: 600; }
+.kmchk input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--run); }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .stat { background: var(--slab); color: var(--on-slab); border-radius: 22px; padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .stat.wide { grid-column: 1 / -1; }
@@ -161,6 +164,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
         <label><input type="radio" name="mode" value="mix"><div><b>Con mi música</b><span>La voz y los pitidos suenan encima de Spotify. Necesita la pantalla encendida y el teléfono sin modo silencio.</span></div></label>
         <label><input type="radio" name="mode" value="track"><div><b>Solo la guía</b><span>Una pista de audio completa. Pausa tu música, pero es la más confiable y sigue con la pantalla bloqueada.</span></div></label>
       </div>
+      <label class="kmchk"><input type="checkbox" id="kmvoz"><span><b>Avisarme cada kilómetro</b> con mi ritmo: «Kilómetro tres. Ritmo: cinco minutos, cuarenta y dos segundos».</span></label>
       <div class="row">
         <button class="btn" id="test" type="button">Probar sonido</button>
         <span class="note" id="apre"></span>
@@ -372,6 +376,37 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
       try { var s = AC.createBufferSource(); s.buffer = bufs[lab]; s.connect(AC.destination); s.start(AC.currentTime + when); bag.push(s); } catch (e) {}
     }
   }
+  /* every kilometer, over whatever is playing: "Kilómetro tres. Ritmo: cinco minutos, cuarenta y dos segundos." */
+  var KM_KEY = KEY + ".kmvoz", kmNodes = [];
+  function kmOn() { return lsGet(KM_KEY) !== false; }
+  function p2(n) { return String(n + 100).slice(1); }
+  var KM_ALL = (function () { var a = [], i; for (i = 1; i <= 30; i++) a.push("km" + p2(i)); for (i = 3; i <= 15; i++) a.push("rm" + p2(i)); for (i = 1; i <= 59; i++) a.push("rs" + p2(i)); return a; })();
+  function kmLabels(k, sec) {
+    var out = [], m = Math.floor(sec / 60), x = Math.round(sec - m * 60);
+    if (x === 60) { m++; x = 0; }
+    if (k >= 1 && k <= 30) out.push("km" + p2(k));
+    if (sec > 0 && m >= 3 && m <= 15) { out.push("rm" + p2(m)); if (x > 0) out.push("rs" + p2(x)); }
+    return out;
+  }
+  function kmPreload() { if (kmOn()) KM_ALL.forEach(function (n) { loadBuf(n).catch(function () {}); }); }
+  function busyFor(t) {   // seconds until the guide's own voice is quiet, so the two never talk at once
+    var x = seg(), ev = (x && x.track && SCHED[x.track]) || [], wait = 0;
+    ev.forEach(function (e) {
+      var d = e[1].charAt(0) === "@" ? 1.2 : bufs[e[1]] ? bufs[e[1]].duration : 4;
+      if (e[0] <= t + 4.5 && e[0] + d > t) wait = Math.max(wait, e[0] + d - t + 0.4);
+    });
+    return wait;
+  }
+  function kmSay(k, sec) {
+    if (!kmOn() || st.done) return;
+    var labs = kmLabels(k, sec);
+    if (!labs.length || !ac()) return;
+    Promise.all(labs.map(function (n) { return loadBuf(n); })).then(function () {
+      if (!acOk() || st.done) return;
+      var t = busyFor(st.clock ? st.clock.now() : 0) + 0.1;
+      labs.forEach(function (n, i) { playLabel(n, t, kmNodes); t += bufs[n].duration + (i === 0 ? 0.25 : 0.02); });
+    }, function () {});
+  }
   /* clock for a pre-rendered track: the audio element is the time source */
   function trackClock(file, at, onErr) {
     setSession("playback");
@@ -480,11 +515,13 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
     var T = total(), prev = gps.pts[gps.pts.length - 1] || [T, gps.dist];
     gps.dist += d;
     if (gap) gps.est += d;
+    var kmBefore = gps.splits.length;
     while (gps.dist >= (gps.splits.length + 1) * 1000) {
       var target = (gps.splits.length + 1) * 1000, fr = (target - prev[1]) / (gps.dist - prev[1]), tk = prev[0] + fr * (T - prev[0]);
       gps.splits.push(Math.round(tk - gps.splitT));
       gps.splitT = tk;
     }
+    if (gps.splits.length > kmBefore) kmSay(gps.splits.length, gps.splits[gps.splits.length - 1]);
     gps.last = cur;
     gps.pts.push([T, gps.dist]);
     trkAdd(c, T, gap);
@@ -832,6 +869,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
   var testClock = null;
   function curSes() { return BY[$("ses").value] || SES[SES.length - 1]; }
   function preload() {
+    kmPreload();
     var s = curSes(), files = segFiles(runSegs(s)).concat(["prueba"]), key = s.id + "/" + mode, note = $("apre");
     function txt() { var p = pre[key]; note.textContent = p === "ready" ? "Audio listo ✓" : p === "error" ? "No se pudo descargar el audio. Revisa tu conexión." : "Descargando audio…"; note.className = "note" + (p === "ready" ? " ok" : p === "error" ? " bad" : ""); }
     if (pre[key] !== "ready") {
@@ -863,6 +901,8 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
     var want = new URLSearchParams(location.search).get("ses");
     if (want && BY[want]) sel.value = want;
     sel.addEventListener("change", function () { stopTest(); renderHome(); });
+    $("kmvoz").checked = kmOn();
+    $("kmvoz").addEventListener("change", function () { lsSet(KM_KEY, this.checked); if (this.checked) kmPreload(); });
     $("modes").addEventListener("change", function (e) { if (e.target && e.target.name === "mode") { mode = e.target.value; lsSet(KEY + ".mode", mode); stopTest(); renderHome(); } });
     $("test").addEventListener("click", function () {
       if (testClock) { stopTest(); return; }
