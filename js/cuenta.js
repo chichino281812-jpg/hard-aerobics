@@ -10,7 +10,7 @@
   var me = document.currentScript;
   var GATE = !(me && me.getAttribute("data-gate") === "off");
   /* Google sign-in: the web client from the Google Cloud project "Hard Aerobics". Empty = button hidden. */
-  var GOOGLE_CLIENT_ID = "";
+  var GOOGLE_CLIENT_ID = "1064322679022-treuuirtak02adhq20rar6oafev3v3vj.apps.googleusercontent.com";
   var APP_ROOT = (function () { try { return new URL("../", document.currentScript.src).href; } catch (e) { return location.origin + "/"; } })();
   var sb = window.supabase.createClient(SB_URL, SB_KEY, {
     /* lock: run auth steps directly. The browser lock Supabase uses by default can stay stuck on iPhone
@@ -229,6 +229,7 @@
         ".ha-link{font:inherit;font-size:15px;font-weight:600;color:var(--ink,#0a0a0a);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px}" +
         ".ha-google{display:flex;flex-direction:column;gap:14px;align-items:stretch}.ha-gbtn{min-height:44px;display:flex;justify-content:center}" +
         ".ha-or{display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--muted,#6b6963)}.ha-or::before,.ha-or::after{content:'';flex:1;height:1px;background:var(--line,#dddbd5)}" +
+        ".ha-legal{font-size:13px!important;color:var(--muted,#6b6963)}.ha-legal a{color:inherit;text-underline-offset:3px}" +
         ".ha-msg{font-size:14.5px;line-height:1.45;color:var(--muted,#6b6963)}.ha-msg.bad{color:var(--bad,#b3261e);font-weight:600}.ha-msg.ok{color:var(--ink,#0a0a0a);font-weight:600}";
       document.head.appendChild(css);
     }
@@ -325,7 +326,12 @@
     });
     mode = recovery ? "new" : mode;
     paint();
-    inner.appendChild(h); inner.appendChild(lead); inner.appendChild(gbox); inner.appendChild(f); inner.appendChild(links); inner.appendChild(msg);
+    var legal = el("p", "ha-legal");
+    legal.appendChild(document.createTextNode("Al entrar aceptas los "));
+    var aT = el("a", "", "términos de uso"); aT.href = APP_ROOT + "terminos.html";
+    var aP = el("a", "", "aviso de privacidad"); aP.href = APP_ROOT + "privacidad.html";
+    legal.appendChild(aT); legal.appendChild(document.createTextNode(" y el ")); legal.appendChild(aP); legal.appendChild(document.createTextNode("."));
+    inner.appendChild(h); inner.appendChild(lead); inner.appendChild(gbox); inner.appendChild(f); inner.appendChild(links); inner.appendChild(msg); inner.appendChild(legal);
     document.body.appendChild(gate);
   }
 })();
