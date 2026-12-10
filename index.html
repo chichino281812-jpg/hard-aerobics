@@ -836,7 +836,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   <div class="viewhead" data-v="guia">
     <h2 class="vt">Guía</h2>
     <p class="vlead acct"><span id="acct"></span> <button type="button" class="linkbtn" id="salir">Salir</button></p>
-    <p class="vlead"><a href="biblioteca/">Biblioteca</a> · <a href="biblioteca/#progs">Programas</a> · <a href="mi-plan/">Mi plan</a></p>
+    <p class="vlead"><a href="biblioteca/">Biblioteca</a> · <a href="biblioteca/#progs">Programas</a> · <a href="tecnica/">Técnica</a> · <a href="mi-plan/">Mi plan</a></p>
     <p class="vlead"><a href="privacidad.html">Aviso de privacidad</a> · <a href="terminos.html">Términos de uso</a></p>
     <div class="subnav" role="group" aria-label="Qué ver" data-for="guia">
       <button type="button" data-sub="comida">Comida</button>
@@ -933,6 +933,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
 <script src="js/ruta.js?v=1208g"></script>
 <script src="js/supabase.js"></script>
 <script src="js/cuenta.js?v=1209c"></script>
+<script src="js/lock.js?v=1210a"></script>
 <script>
 /* Esta pantalla es el plan personal del dueño; cualquier otra cuenta entra a Mi plan. */
 (function () {
@@ -951,6 +952,9 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   SEC[SOLO] = 150; SEC[HEAVY] = 90; SEC[LIGHT] = 45;
 
   // kind: oly (olímpico), bar (barra), small (barra ligera de brazos), db (mancuernas), bw (peso corporal con lastre), bw0 (sin peso)
+  // ejercicios que el coach de técnica sabe revisar (tecnica/?ej=)
+  var TEC_EJ = { pc: "olimpico", snatch: "olimpico", sq: "sentadilla", front: "sentadilla", rdl: "bisagra", lunge: "zancada", bulg: "zancada", pp: "press", ohp: "press",
+    bench: "banca", incline: "banca", pull: "dominada", row: "remo", dbrow: "remo", curl: "curl", hammer: "curl", thrust: "hipthrust" };
   var EX = {
     pc: { name: "Power clean", img: "power-clean", q: "power clean técnica", kind: "oly", inc: 10,
       cues: ["Barra pegada al cuerpo; empuja el piso y extiende la cadera con fuerza.", "Recibe la barra en los hombros, con codos altos y en media sentadilla."],
@@ -1691,6 +1695,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     gym: '<g transform="rotate(-32 60 62)"><g class="ln"><path d="M40 56 H80 V68 H40 Z"/><rect x="80" y="38" width="13" height="48" rx="3"/><rect x="93" y="46" width="11" height="32" rx="3"/><rect x="104" y="55" width="7" height="14" rx="2"/><rect x="16" y="46" width="11" height="32" rx="3"/><rect x="9" y="55" width="7" height="14" rx="2"/></g><rect class="acf" x="27" y="38" width="13" height="48" rx="3"/></g><path class="or" d="M92 96 l8 6 M84 104 l5 9 M100 88 l10 2"/><path class="ln" d="M24 24 l0 -10 M19 19 l10 0 M100 20 l0 -6 M97 17 l6 0"/>',
     rest: '<g class="ln"><path d="M66 22 A38 38 0 1 0 104 76 A30 30 0 1 1 66 22 Z"/><path d="M14 30 H30 L14 48 H30"/><path d="M36 10 H46 L36 22 H46"/></g><path class="or" d="M100 26 l0 -12 M94 20 l12 0"/><path class="ac" d="M108 46 l0 -8 M104 42 l8 0"/>',
     book: '<g class="ln"><path d="M60 30 Q38 18 12 22 V92 Q38 88 60 100 Q82 88 108 92 V22 Q82 18 60 30 Z"/><path d="M60 30 V100"/><path d="M22 40 Q36 37 50 43 M22 54 Q36 51 50 57 M22 68 Q36 65 50 71"/></g><path class="or" d="M76 36 H92 V66 L84 59 L76 66 Z"/>',
+    eye: '<g class="ln"><path d="M6 62 Q60 6 114 62 Q60 118 6 62 Z"/><circle cx="60" cy="62" r="22"/><path d="M14 18 H34 M14 18 V38 M106 18 H86 M106 18 V38 M14 106 H34 M14 106 V86 M106 106 H86 M106 106 V86"/></g><circle class="acf" cx="60" cy="62" r="9"/>',
     steps: '<g class="ln"><path d="M6 100 H34 V76 H62 V52 H90 V28 H114"/><path d="M6 110 H114"/></g><path class="or" d="M100 28 V2 L118 10 L100 18 Z"/><path class="ac" d="M16 90 l6 -8 M44 66 l6 -8 M72 42 l6 -8"/>',
     bolt: '<path class="or" d="M70 6 L30 66 L56 66 L44 114 L92 48 L64 48 Z"/><path class="ln" d="M70 6 L30 66 L56 66 L44 114 L92 48 L64 48 Z"/>'
   };
@@ -1706,7 +1711,8 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     { k: "running", n: "Running", d: "Carrera libre o serie de pista", g: "0:00", dd: "run" },
     { k: "gym", n: "Gym", d: "Rutinas cortas por objetivo", g: "3×10", dd: "gym" },
     { k: "programas", n: "Programas", d: "De 0 a 5 km, primera dominada, box y más", g: "8 sem", dd: "steps", href: "biblioteca/#progs" },
-    { k: "biblioteca", n: "Biblioteca", d: "Yoga, pilates, natación, ballet, bici y meditaciones", g: "214", dd: "book", href: "biblioteca/" }
+    { k: "biblioteca", n: "Biblioteca", d: "Yoga, pilates, natación, ballet, bici y meditaciones", g: "214", dd: "book", href: "biblioteca/" },
+    { k: "tecnica", n: "Técnica", d: "La cámara cuenta tus reps y califica cada una", g: "A·98", dd: "eye", href: "tecnica/" }
   ];
   var FREE_RUN = [
     { k: "run", n: "Carrera libre", d: "Cronómetro, distancia y ritmo", g: "0:00", dd: "run" },
@@ -2339,6 +2345,8 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     link.target = "_blank";
     link.rel = "noopener";
     body.appendChild(link);
+    var tec = TEC_EJ[sp.key];
+    if (tec) { var tl = el("a", "video", "Revisar mi técnica con la cámara"); tl.href = "tecnica/?ej=" + tec; body.appendChild(tl); }
     card.appendChild(body);
     return card;
   }
@@ -2882,11 +2890,14 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     rt.saved = Date.now();
     lsSet(RT_KEY, rt.ses ? { ses: rt.ses, si: rt.si, t: rtPos(), acc: rt.acc, laps: rt.laps, m0: rt.m0, mPaused: rt.mPaused, done: rt.done, total: rt.total, ts: Date.now() } : null);
   }
-  function mediaMeta(s) {
-    try {
-      if (!navigator.mediaSession || !window.MediaMetadata) return;
-      navigator.mediaSession.metadata = new window.MediaMetadata({ title: s.t.name + " · " + runWeek(s).big, artist: "Plan de fuerza y carrera", album: s.w.label });
-    } catch (e) {}
+  function mediaMeta(s) { rt.meta = { name: s.t.name + " · " + runWeek(s).big, week: s.w.label }; lockCard(); }
+  /* tarjeta en la pantalla bloqueada: logo, sesión, fase y botones mientras suena la guía */
+  function lockCard() {
+    if (!window.HA_LOCK) return;
+    if (!rt.ses || rt.done) { HA_LOCK.clear(); return; }
+    var seg = rtSeg(), ph = seg ? seg.ph[seg.manual ? 0 : rt.pi] : null, m = rt.meta || { name: "Carrera", week: "" };
+    HA_LOCK.set(ph ? ph.n : m.name, "Hard Aerobics · " + m.name, m.week, !rtPaused());
+    HA_LOCK.on({ play: rtResume, pause: rtPause, next: seg && !seg.manual ? rtSkip : null });
   }
   function rtPlay(at) {
     var seg = rtSeg();
@@ -3106,6 +3117,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   }
 
   function rtBuild() {
+    lockCard();
     var box = $("rt");
     if (!box) return;
     var s = BY[box.dataset.ses], segs = rt.ses === s.id ? rt.segs : runSegs(s), plan = [];

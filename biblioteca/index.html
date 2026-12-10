@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/ha.css?v=1209a">
+<link rel="stylesheet" href="../css/ha.css?v=1210a">
 </head>
 <body>
 <main class="wrap">
@@ -28,7 +28,8 @@
 </main>
 <script src="../js/biblioteca.js?v=1209a"></script>
 <script src="../js/programas.js?v=1209a"></script>
-<script src="../js/sesion.js?v=1209b"></script>
+<script src="../js/lock.js?v=1210a"></script>
+<script src="../js/sesion.js?v=1210a"></script>
 <script src="../js/programa.js?v=1209a"></script>
 <script>
 (function () {
@@ -64,6 +65,11 @@
     var all = el("button", "btn", "Ver los " + PG.list.length + " programas"); all.type = "button"; all.addEventListener("click", function () { location.hash = "progs"; });
     sp.appendChild(all);
     view.appendChild(sp);
+    var stc = el("section", "sec");
+    stc.appendChild(el("h2", "h2", "Coach de técnica"));
+    stc.appendChild(el("p", "lead", "Pon el teléfono de lado y haz tu serie: la cámara cuenta tus repeticiones, te corrige en vivo con voz y califica cada una. Todo se procesa en tu teléfono."));
+    var gt = el("a", "go", "Revisar mi técnica"); gt.href = "../tecnica/"; stc.appendChild(gt);
+    view.appendChild(stc);
     var s2 = el("section", "sec");
     s2.appendChild(el("h2", "h2", "Disciplinas"));
     var g = el("div", "grid");

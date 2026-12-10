@@ -240,8 +240,23 @@
     var c = T.box.querySelector(".tm-clock"); if (c) c.textContent = mmss(s.secs ? s.secs - e : e);
     var bar = T.box.querySelector(".tm-bar i"); if (bar && s.secs) bar.style.width = Math.min(100, e / s.secs * 100) + "%";
   }
+  function togglePause() {
+    if (!T) return;
+    if (T.paused) { T.paused = false; T.t0 = Date.now(); if (T.mus) music(T.mus); }
+    else { T.acc = stepElapsed(); T.paused = true; M.pause(); }
+    paint();
+  }
+  // tarjeta en la pantalla bloqueada (se ve mientras suena la música)
+  function lockCard() {
+    if (!window.HA_LOCK || !T) return;
+    var s = T.steps[T.i], x = s && s.id ? EX[s.id] : null, nx = s && s.next ? EX[s.next] : null;
+    var title = s ? (s.kind === "rest" ? (s.name || "Descanso") + (nx ? " · sigue " + nx.n : "") : (x ? x.n : "Ejercicio") + (s.dose ? " · " + s.dose : "")) : "";
+    HA_LOCK.set(title, "Hard Aerobics · " + (T.opt.title || "Rutina"), (T.i + 1) + " de " + T.steps.length, !T.paused);
+    HA_LOCK.on({ play: function () { if (T && T.paused) togglePause(); }, pause: function () { if (T && !T.paused) togglePause(); }, next: function () { goStep(T.i + 1); } });
+  }
   function paint() {
     var b = T.box, s = T.steps[T.i]; b.textContent = "";
+    lockCard();
     var top = el("div", "tm-top");
     var workN = T.steps.filter(function (x) { return x.kind === "work"; }).length, workI = T.steps.slice(0, T.i + 1).filter(function (x) { return x.kind === "work"; }).length;
     top.appendChild(el("span", "", (T.opt.title || "") + " · " + workI + " de " + workN));
@@ -270,11 +285,7 @@
     var btns = el("div", "tm-btns");
     if (!s.secs) { var ok = el("button", "btn primary", "Listo"); ok.type = "button"; ok.addEventListener("click", function () { goStep(T.i + 1); }); btns.appendChild(ok); }
     var pz = el("button", "btn", T.paused ? "Seguir" : "Pausa"); pz.type = "button";
-    pz.addEventListener("click", function () {
-      if (T.paused) { T.paused = false; T.t0 = Date.now(); if (T.mus) music(T.mus); }
-      else { T.acc = stepElapsed(); T.paused = true; M.pause(); }
-      paint();
-    });
+    pz.addEventListener("click", togglePause);
     btns.appendChild(pz);
     var sk = el("button", "btn", "Saltar"); sk.type = "button"; sk.addEventListener("click", function () { goStep(T.i + 1); });
     btns.appendChild(sk);
@@ -304,6 +315,7 @@
     if (!T) return;
     clearInterval(T.iv); T.box.remove(); T = null;
     document.body.style.overflow = ""; wake(false);
+    if (window.HA_LOCK) HA_LOCK.clear();
     if (!quiet) { M.pause(); }
   }
 

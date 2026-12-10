@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>if (location.protocol === "http:" && /hardaerobics\.club$/.test(location.hostname)) location.replace("https://hardaerobics.club" + location.pathname + location.search + location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach de técnica · Hard Aerobics</title>
+<meta name="theme-color" content="#f2f1ed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hard Aerobics">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/ha.css?v=1210a">
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <h1><a href="../index.html" aria-label="Hard Aerobics, ir al inicio"><svg class="logo" role="img" aria-label="Hard Aerobics" viewBox="117 94 750 265" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" transform="translate(133.6 243.9)" d="M9.1 0 33.1 -136H67.2L57.9 -83.7H146.1L155.3 -136H189.5L165.6 0H131.4L141.1 -54.8H53L43.3 0ZM178.2 0 269.5 -136H307.9L351.5 0H315.4L307.8 -24.5H230.3L214.3 0ZM247.5 -50.9H300L291.1 -81.9Q290.5 -84 289.5 -87.9Q288.4 -91.8 287.4 -96Q286.4 -100.2 285.5 -103.5Q284.7 -106.8 284.5 -107.6H282.8Q280.5 -103.7 277.6 -98.8Q274.7 -93.8 272 -89.2Q269.2 -84.6 267.5 -81.8ZM364 0 387.9 -136H492.3Q506.8 -136 516 -131.3Q525.1 -126.5 529.5 -118.5Q534 -110.4 534 -100.5Q534 -90.3 530.4 -80.9Q526.8 -71.5 519.6 -64.1Q512.4 -56.7 501.3 -52.3L520 0H483.4L467.7 -47.2H406.4L398.1 0ZM411.1 -74.1H475.8Q482.1 -74.1 487.2 -76.8Q492.3 -79.5 495.3 -84.3Q498.3 -89.1 498.3 -95.4Q498.3 -102 494.3 -105.5Q490.3 -109 482.9 -109H417.4ZM537.1 0 561.1 -136H631Q666 -136 685.4 -121.9Q704.7 -107.7 704.7 -81.2Q704.7 -69.4 702.1 -59.2Q699.4 -49 694.6 -40.5Q687.5 -27.4 675.4 -18.3Q663.3 -9.3 647.6 -4.6Q632 0 613.4 0ZM576 -27H613.8Q624.1 -27 633.1 -29.6Q642.1 -32.1 649.2 -37Q656.3 -41.8 661.1 -49.1Q665.9 -56.3 667.7 -65.7Q668.4 -69.5 668.7 -71.7Q669 -73.9 669.1 -75.3Q669.2 -76.8 669.2 -77.9Q669.2 -88.1 664.1 -95Q659.1 -101.9 649.9 -105.4Q640.7 -109 628.4 -109H590.6Z"/><path fill="currentColor" transform="translate(133.6 332.1)" d="M-2.8 0 48.9 -77H70.6L95.3 0H74.9L70.6 -13.9H26.7L17.7 0ZM36.5 -28.8H66.2L61.1 -46.4Q60.8 -47.5 60.2 -49.7Q59.6 -52 59 -54.3Q58.5 -56.7 58 -58.6Q57.5 -60.4 57.4 -60.9H56.4Q55.2 -58.7 53.5 -55.9Q51.9 -53.1 50.3 -50.5Q48.8 -47.8 47.8 -46.3ZM101.2 0 114.8 -77H193.6L191 -61.7H131.5L128.8 -46.6H181.4L178.7 -31.5H126.1L123.3 -15.3H183.6L181 0ZM191.4 0 205 -77H264Q272.2 -77 277.4 -74.3Q282.6 -71.6 285.1 -67.1Q287.6 -62.5 287.6 -56.9Q287.6 -51.1 285.6 -45.8Q283.6 -40.5 279.5 -36.3Q275.4 -32.1 269.1 -29.6L279.7 0H259L250.1 -26.7H215.4L210.7 0ZM218.1 -41.9H254.7Q258.3 -41.9 261.2 -43.5Q264.1 -45 265.7 -47.7Q267.4 -50.4 267.4 -54Q267.4 -57.7 265.2 -59.7Q262.9 -61.7 258.7 -61.7H221.6ZM395.4 0 408.9 -77H467.7Q474 -77 478.7 -75.1Q483.4 -73.2 486.1 -69.5Q488.7 -65.8 488.7 -60.5Q488.7 -55.2 486.4 -51.1Q484 -46.9 480.3 -44.2Q476.6 -41.5 472.3 -40.3L472.3 -39.8Q477.6 -38.6 480.9 -34.7Q484.3 -30.8 484.3 -24.4Q484.3 -16.3 480.5 -10.9Q476.8 -5.4 470.8 -2.7Q464.7 0 457.9 0ZM417.3 -15H454Q456.8 -15 459.3 -16.1Q461.7 -17.3 463.2 -19.5Q464.7 -21.8 464.7 -25.4Q464.7 -28.3 462.7 -30.1Q460.7 -31.9 456.5 -31.9H420.4ZM422.8 -46.3H457.5Q460 -46.3 461.9 -47Q463.9 -47.7 465.3 -49.1Q466.6 -50.4 467.4 -52.2Q468.2 -54 468.2 -56Q468.2 -59 466.2 -60.6Q464.3 -62.2 460.9 -62.2H425.7ZM489.8 0 503.3 -77H522.7L509.1 0ZM569.3 1.3Q547.4 1.3 536.5 -6.7Q525.6 -14.6 525.6 -29.9Q525.6 -37.9 527.5 -44.7Q529.5 -51.5 532.9 -56.9Q537.2 -63.9 543.9 -68.7Q550.6 -73.4 559.4 -75.9Q568.2 -78.3 578.8 -78.3Q591.4 -78.3 600.6 -75.1Q609.9 -72 615 -66.1Q620.1 -60.2 620.1 -51.9Q620.1 -50.7 620 -49.4Q619.9 -48.1 619.7 -46.8H600.8Q600.9 -47.4 600.9 -48.1Q601 -48.8 601 -49.3Q601 -53.8 598.1 -56.8Q595.3 -59.9 590.1 -61.5Q585 -63 578 -63Q571.5 -63 566.2 -61.4Q560.9 -59.8 556.8 -56.8Q552.7 -53.7 550.1 -49.5Q547.5 -45.3 546.5 -40Q546.2 -38.3 546 -37.2Q545.8 -36 545.7 -35.2Q545.7 -34.3 545.6 -33.7Q545.5 -33.1 545.5 -32.5Q545.5 -26.7 548.3 -22.5Q551.1 -18.3 556.4 -16.1Q561.7 -14 569.3 -14Q577.4 -14 583.6 -15.8Q589.8 -17.6 593.6 -21.2Q597.5 -24.8 598.3 -29.9H616.8Q615.2 -20.3 608.9 -13.3Q602.5 -6.3 592.3 -2.5Q582.2 1.3 569.3 1.3ZM662.4 1.3Q653.7 1.3 646.2 0.4Q638.7 -0.5 633 -2.7Q627.4 -4.9 624.2 -9Q621 -13 621 -19.1Q621 -20.5 621.3 -22.2Q621.5 -23.8 621.9 -25.2H640.9Q640.7 -24.5 640.4 -23.6Q640.2 -22.6 640.2 -21.7Q640.2 -18.7 642.9 -16.9Q645.6 -15.1 650.5 -14.3Q655.4 -13.5 661.9 -13.5Q665.7 -13.5 669.9 -13.8Q674 -14.2 677.5 -15.2Q681.1 -16.1 683.3 -17.9Q685.5 -19.6 685.5 -22.2Q685.5 -24.5 683.2 -25.9Q680.9 -27.4 677.1 -28.3Q673.3 -29.2 668.7 -30Q664.1 -30.7 659.4 -31.6Q653.9 -32.5 648.4 -34Q643 -35.4 638.5 -37.7Q634.1 -39.9 631.4 -43.5Q628.8 -47.1 628.8 -52.5Q628.8 -58.9 631.8 -63.7Q634.8 -68.6 640.4 -71.8Q646 -75 653.8 -76.7Q661.6 -78.3 671.2 -78.3Q680.4 -78.3 687.4 -77.1Q694.4 -75.8 699.1 -73.4Q703.9 -71 706.3 -67.5Q708.8 -63.9 708.8 -59.4Q708.8 -58.6 708.6 -57.3Q708.5 -56.1 708.1 -54.1H689.3Q689.5 -54.9 689.6 -55.4Q689.6 -56 689.6 -56.1Q689.6 -59.5 684.8 -61.6Q679.9 -63.7 671.9 -63.7Q664 -63.7 658.9 -62.7Q653.9 -61.6 651.5 -59.9Q649.2 -58.1 649.2 -55.9Q649.2 -53.7 651.6 -52.4Q653.9 -51.1 657.9 -50.2Q661.9 -49.3 666.9 -48.6Q671.9 -48 677.2 -47Q682.6 -46.1 687.7 -44.7Q692.8 -43.3 697 -41Q701.2 -38.7 703.6 -35.2Q706.1 -31.7 706.1 -26.6Q706.1 -19 702.6 -13.6Q699.2 -8.3 693.2 -5Q687.1 -1.7 679.2 -0.2Q671.3 1.3 662.4 1.3Z"/><filter id="haq" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter><g transform="translate(475.2 293.6) skewX(-9.6) translate(-475.2 -293.6)"><path fill="#ff5a00" fill-rule="evenodd" filter="url(#haq)" d="M412.3 293.6a62.9 49.4 0 1 0 125.7 0a62.9 49.4 0 1 0 -125.7 0zM451.3 288.7a37.7 29.6 0 1 0 75.4 0a37.7 29.6 0 1 0 -75.4 0z"/></g></svg></a></h1>
+    <nav><a href="../mi-plan/">Mi plan</a></nav>
+  </div>
+
+
+  <div id="view"></div>
+</main>
+
+<div class="cam" id="cam" hidden>
+  <video id="cv" playsinline muted></video>
+  <canvas id="cc"></canvas>
+  <div class="cam-top">
+    <div><b id="c-ej"></b><span id="c-st">Cargando el modelo…</span></div>
+    <button type="button" class="cam-x" id="c-x" aria-label="Salir">×</button>
+  </div>
+  <div class="cam-mid" aria-live="polite"><span class="cam-n" id="c-n">0</span><span class="cam-l" id="c-l"></span><span class="cam-f" id="c-f"></span></div>
+  <div class="cam-bar" id="c-prog" hidden><i></i></div>
+  <div class="cam-bot">
+    <button type="button" class="btn ghost" id="c-flip">Cambiar cámara</button>
+    <button type="button" class="btn acid" id="c-end">Terminar serie</button>
+  </div>
+</div>
+
+<script src="../js/supabase.js"></script>
+<script src="../js/cuenta.js?v=1209c" data-gate="off"></script>
+<script src="../js/pose-coach.js?v=1210a"></script>
+<script type="module">
+import { FilesetResolver, PoseLandmarker } from "../vendor/mediapipe/vision_bundle.mjs";
+const C = window.HA_POSE, EJ = C.EJ, F = C.F;
+const $ = (id) => document.getElementById(id);
+const view = $("view");
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+const LS = "ha.tecnica";
+function lsGet() { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } }
+function lsSet(o) { try { localStorage.setItem(LS, JSON.stringify(Object.assign(lsGet(), o))); } catch (e) {} }
+const ORDER = ["sentadilla", "bisagra", "banca", "press", "olimpico", "dominada", "remo", "curl", "hipthrust", "zancada", "lagartija"];
+const st = { ej: null, voz: lsGet().voz !== false, estatura: lsGet().estatura || 172, facing: "environment", A: null, last: null };
+
+/* ---------- voz (clips de Cristina) ---------- */
+let AC = null; const bufs = {}, loading = {};
+function ac() { if (!AC) { const K = window.AudioContext || window.webkitAudioContext; if (K) try { AC = new K(); } catch (e) {} } if (AC && AC.state !== "running") AC.resume().catch(() => {}); return AC; }
+function load(n) {
+  if (bufs[n]) return Promise.resolve(bufs[n]); if (loading[n]) return loading[n];
+  return (loading[n] = fetch("../clips/coach/" + n + ".mp4").then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    .then((ab) => new Promise((res, rej) => ac().decodeAudioData(ab, res, rej))).then((b) => (bufs[n] = b), () => { delete loading[n]; }));
+}
+let vozHasta = 0;
+function say(names) {
+  if (!st.voz || !AC) return;
+  names = names.filter(Boolean);
+  Promise.all(names.map(load)).then(() => {
+    let t = Math.max(AC.currentTime + 0.05, vozHasta);
+    names.forEach((n) => { const b = bufs[n]; if (!b) return; const s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(t); t += b.duration + 0.12; });
+    vozHasta = t;
+  });
+}
+function preload() { ["s-listo", "s-fin", "s-nove", "b-buena1", "b-buena2", "b-buena3", "v-lenta", "v-para"].concat(Object.keys(F).map((k) => F[k].v)).concat(Array.from({ length: 20 }, (_, i) => "n" + String(i + 1).padStart(2, "0"))).forEach(load); }
+
+/* ---------- modelo ---------- */
+let PL = null, plMode = null, tsLast = 0;
+// MediaPipe pide tiempos siempre crecientes, aunque se mezclen cámara y video en la misma visita
+function detect(src) { tsLast = Math.max(tsLast + 1, Math.round(performance.now())); return PL.detectForVideo(src, tsLast); }
+async function modelo(mode) {
+  if (PL && plMode === mode) return PL;
+  if (!PL) {
+    const fs = await FilesetResolver.forVisionTasks("../vendor/mediapipe/wasm");
+    const opts = (d) => ({ baseOptions: { modelAssetPath: "../vendor/mediapipe/pose_landmarker_full.task", delegate: d }, runningMode: mode, numPoses: 1, minPoseDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+    try { PL = await PoseLandmarker.createFromOptions(fs, opts("GPU")); } catch (e) { PL = await PoseLandmarker.createFromOptions(fs, opts("CPU")); }
+  } else await PL.setOptions({ runningMode: mode });
+  plMode = mode;
+  return PL;
+}
+
+/* ---------- dibujo del esqueleto ---------- */
+const LINKS = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28], [27, 29], [29, 31], [28, 30], [30, 32], [27, 31], [28, 32]];
+const cv = $("cv"), cc = $("cc"), cx = cc.getContext("2d");
+let trail = [];
+function fitCanvas() {
+  const r = cv.getBoundingClientRect(), vw = cv.videoWidth || 9, vh = cv.videoHeight || 16, s = Math.min(r.width / vw, r.height / vh);
+  const w = vw * s, h = vh * s, dpr = Math.min(2, window.devicePixelRatio || 1);
+  cc.style.left = (r.left + (r.width - w) / 2) + "px"; cc.style.top = (r.top + (r.height - h) / 2) + "px"; cc.style.width = w + "px"; cc.style.height = h + "px";
+  if (cc.width !== Math.round(w * dpr)) { cc.width = Math.round(w * dpr); cc.height = Math.round(h * dpr); }
+}
+function draw(lm, mirror) {
+  const W = cc.width, H = cc.height; cx.clearRect(0, 0, W, H);
+  if (!lm) return;
+  const X = (p) => (mirror ? 1 - p.x : p.x) * W, Y = (p) => p.y * H;
+  cx.lineWidth = Math.max(3, W / 160); cx.lineCap = "round"; cx.strokeStyle = "#ff5a00";
+  LINKS.forEach(([a, b]) => { const p = lm[a], q = lm[b]; if ((p.visibility || 0) < 0.4 || (q.visibility || 0) < 0.4) return; cx.beginPath(); cx.moveTo(X(p), Y(p)); cx.lineTo(X(q), Y(q)); cx.stroke(); });
+  cx.fillStyle = "#c6ff00";
+  [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach((k) => { const p = lm[k]; if ((p.visibility || 0) < 0.4) return; cx.beginPath(); cx.arc(X(p), Y(p), Math.max(4, W / 110), 0, 7); cx.fill(); });
+  // trayectoria de la barra (muñecas)
+  const a = lm[15], b = lm[16];
+  if ((a.visibility || 0) > 0.5) { trail.push([(a.x + b.x) / 2, (a.y + b.y) / 2]); if (trail.length > 90) trail.shift(); }
+  if (st.ej && EJ[st.ej].bar === "muneca" && trail.length > 2) {
+    cx.strokeStyle = "rgba(198,255,0,.85)"; cx.lineWidth = Math.max(2, W / 260); cx.beginPath();
+    trail.forEach(([x, y], i) => { const px = (mirror ? 1 - x : x) * W, py = y * H; if (i) cx.lineTo(px, py); else cx.moveTo(px, py); }); cx.stroke();
+  }
+}
+
+/* ---------- sesión de análisis (cámara o video) ---------- */
+let run = null;
+function visible(lm) {
+  if (!lm) return false;
+  const v = (k) => lm[k].visibility || 0;
+  return Math.max(v(11), v(12)) > 0.6 && Math.max(v(23), v(24)) > 0.6 && (EJ[st.ej].sig === "codo" ? Math.max(v(15), v(16)) > 0.5 : Math.max(v(27), v(28)) > 0.5);
+}
+function hud(rep) {
+  $("c-n").textContent = String(run.A.reps.length);
+  if (rep) {
+    $("c-l").textContent = C.letra(rep.score) + " · " + rep.score;
+    $("c-f").textContent = rep.fallas.length ? F[rep.fallas[0]].t : rep.vel ? rep.vel.toFixed(2) + " m/s" : "Bien";
+  }
+}
+function onRep(rep, A) {
+  hud(rep);
+  if (!run || !run.live) return;
+  const n = rep.n, out = [n <= 20 ? "n" + String(n).padStart(2, "0") : null];
+  const nuevas = rep.fallas.filter((k) => !(run.dicho[k] && n - run.dicho[k] < 3)).sort((a, b) => F[b].w - F[a].w);
+  if (nuevas.length) { out.push(F[nuevas[0]].v); run.dicho[nuevas[0]] = n; }
+  else if (rep.perdida >= 35 && n >= 3 && !run.dichoV2) { out.push("v-para"); run.dichoV2 = true; }
+  else if (rep.perdida >= 20 && n >= 3 && !run.dichoV1) { out.push("v-lenta"); run.dichoV1 = true; }
+  else if (rep.score >= 95 && n % 3 === 0) out.push("b-buena" + (1 + (n / 3) % 3));
+  say(out);
+  run.ultRep = performance.now();
+}
+function abrirCam(titulo) {
+  $("cam").hidden = false; document.body.style.overflow = "hidden";
+  $("c-ej").textContent = titulo; $("c-n").textContent = "0"; $("c-l").textContent = ""; $("c-f").textContent = ""; trail = [];
+}
+function cerrarCam() {
+  $("cam").hidden = true; document.body.style.overflow = "";
+  if (run && run.stream) run.stream.getTracks().forEach((t) => t.stop());
+  if (run && run.wl) try { run.wl.release(); } catch (e) {}
+  cv.pause(); cv.removeAttribute("src"); cv.srcObject = null;
+}
+function nuevoAnalisis(aspect) {
+  return new C.Analisis(st.ej, { aspect: aspect, estatura: st.estatura, onRep: onRep });
+}
+async function enVivo() {
+  ac(); preload();
+  run = { live: true, dicho: {}, visto: 0, listo: false, ultRep: 0, novisto: 0 };
+  abrirCam(EJ[st.ej].n); $("c-flip").hidden = false; $("c-prog").hidden = true;
+  $("c-st").textContent = "Pidiendo la cámara…";
+  try {
+    run.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: st.facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  } catch (e) { $("c-st").textContent = "No se pudo abrir la cámara. Revisa el permiso en Ajustes, o analiza un video."; return; }
+  cv.srcObject = run.stream; await cv.play().catch(() => {});
+  try { if (navigator.wakeLock) run.wl = await navigator.wakeLock.request("screen"); } catch (e) {}
+  $("c-st").textContent = "Cargando el modelo…";
+  try { await modelo("VIDEO"); } catch (e) { $("c-st").textContent = "No se pudo cargar el modelo. Revisa tu conexión."; return; }
+  const me = run;
+  me.A = nuevoAnalisis((cv.videoWidth || 9) / (cv.videoHeight || 16));
+  $("c-st").textContent = EJ[st.ej].vista;
+  const mirror = st.facing === "user";
+  cv.style.transform = mirror ? "scaleX(-1)" : "";
+  let lastT = -1;
+  const loop = () => {
+    if (run !== me || $("cam").hidden) return;
+    fitCanvas();
+    const now = performance.now();
+    if (cv.readyState >= 2 && now - lastT > 25) {
+      lastT = now;
+      const res = detect(cv), lm = res.landmarks && res.landmarks[0];
+      draw(lm, mirror);
+      if (visible(lm)) {
+        me.novisto = 0;
+        if (!me.listo && (me.visto = me.visto || now) && now - me.visto > 900) { me.listo = true; $("c-st").textContent = "Listo. Haz tu serie."; say(["s-listo"]); }
+        if (me.listo) me.A.push(now, lm.map((p) => [p.x, p.y, p.visibility || 0]));
+      } else {
+        me.visto = 0; me.novisto = me.novisto || now;
+        if (now - me.novisto > 4000 && (!me.avisoNo || now - me.avisoNo > 12000)) { me.avisoNo = now; $("c-st").textContent = "No te veo completo. Aléjate un poco."; say(["s-nove"]); }
+      }
+      if (me.A.reps.length && now - me.ultRep > 10000) { terminar(); return; }
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+async function deVideo(file) {
+  ac(); preload();
+  run = { live: false, dicho: {} };
+  abrirCam(EJ[st.ej].n + " · video"); $("c-flip").hidden = true; $("c-prog").hidden = false;
+  cv.style.transform = ""; cv.srcObject = null; cv.src = URL.createObjectURL(file); cv.muted = true;
+  await new Promise((r) => { cv.onloadedmetadata = r; cv.onerror = r; });
+  if (!cv.videoWidth) { $("c-st").textContent = "No pude leer ese video. Prueba con otro."; return; }
+  $("c-st").textContent = "Cargando el modelo…";
+  try { await modelo("VIDEO"); } catch (e) { $("c-st").textContent = "No se pudo cargar el modelo. Revisa tu conexión."; return; }
+  const me = run; me.A = nuevoAnalisis(cv.videoWidth / cv.videoHeight);
+  $("c-st").textContent = "Analizando cada cuadro…";
+  const bar = $("c-prog").firstElementChild;
+  // calienta el modelo con el primer cuadro para no perder la primera repetición
+  cv.currentTime = 0; await new Promise((r) => { cv.onseeked = r; setTimeout(r, 800); });
+  try { detect(cv); detect(cv); } catch (e) {}
+  // se reproduce el video y se analiza cada cuadro que se muestra (más lento si el teléfono no alcanza)
+  cv.playbackRate = 0.5;
+  await new Promise((resolve) => {
+    let lastT = -1, done = false;
+    const fin = () => { if (!done) { done = true; resolve(); } };
+    const one = (mediaTime) => {
+      if (run !== me || $("cam").hidden) return fin();
+      const t = Math.round(mediaTime * 1000);
+      if (t > lastT) {
+        lastT = t; fitCanvas();
+        const res = detect(cv), lm = res.landmarks && res.landmarks[0];
+        draw(lm, false);
+        if (lm) me.A.push(t, lm.map((p) => [p.x, p.y, p.visibility || 0]));
+        bar.style.width = Math.min(100, (mediaTime / cv.duration) * 100) + "%";
+      }
+    };
+    cv.onended = fin;
+    if (cv.requestVideoFrameCallback) { const tick = (now, md) => { one(md.mediaTime); if (!done && !cv.ended) cv.requestVideoFrameCallback(tick); }; cv.requestVideoFrameCallback(tick); }
+    else { const raf = () => { if (done) return; if (!cv.paused) one(cv.currentTime); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
+    cv.play().catch(() => { $("c-st").textContent = "Toca la pantalla para empezar el análisis."; cv.onclick = () => cv.play(); });
+  });
+  if (run !== me) return;
+  terminar();
+}
+function foto() {
+  try { const c = document.createElement("canvas"), w = cv.videoWidth, h = cv.videoHeight, s = Math.min(1, 720 / Math.max(w, h)); c.width = w * s; c.height = h * s; c.getContext("2d").drawImage(cv, 0, 0, c.width, c.height); return c; } catch (e) { return null; }
+}
+function terminar() {
+  if (!run || !run.A) { cerrarCam(); return; }
+  const me = run, A = me.A, R = A.fin();
+  me.snap = foto(); me.mirror = st.facing === "user" && me.live;
+  if (me.live && R.reps) say(["s-fin"]);
+  cerrarCam();
+  st.last = { A: A, R: R, ej: st.ej, snap: me.snap, mirror: me.mirror, fecha: new Date().toISOString() };
+  run = null;
+  if (location.hash === "#reporte") reporte(); else location.hash = "reporte";
+}
+
+/* ---------- pantallas ---------- */
+function back(label, to) { const b = el("button", "back", "‹ " + label); b.type = "button"; b.addEventListener("click", () => { location.hash = to || ""; }); return b; }
+function inicio() {
+  view.textContent = "";
+  const s = el("section", "sec");
+  s.appendChild(el("h2", "vt", "Coach de técnica"));
+  s.appendChild(el("p", "lead", "Pon el teléfono de lado y haz tu serie. Cuenta tus repeticiones, te corrige en vivo con voz y califica cada una: rango, bloqueo, velocidad y trayectoria de la barra."));
+  s.appendChild(el("p", "note", "Todo se procesa en tu teléfono. El video no se sube a ningún lado."));
+  view.appendChild(s);
+  const s2 = el("section", "sec");
+  s2.appendChild(el("h3", "h2", "¿Qué vas a hacer?"));
+  const l = el("div", "list");
+  ORDER.forEach((id) => {
+    const b = el("button", "row"); b.type = "button";
+    b.appendChild(el("span", "th noimg", EJ[id].n.slice(0, 2)));
+    const tx = el("span", "tx"); tx.appendChild(el("b", "", EJ[id].n)); tx.appendChild(el("span", "", ayudaCorta(id))); b.appendChild(tx); b.appendChild(el("i", "", "›"));
+    b.addEventListener("click", () => { location.hash = "ej=" + id; });
+    l.appendChild(b);
+  });
+  s2.appendChild(l);
+  view.appendChild(s2);
+  historial();
+}
+function ayudaCorta(id) {
+  return { sentadilla: "Profundidad, pecho, talones y velocidad", bisagra: "Bloqueo de cadera y barra pegada", banca: "Rango y bloqueo de brazos", press: "Bloqueo arriba, barra derecha y espalda", olimpico: "Trayectoria y velocidad de la barra", dominada: "Barbilla arriba, brazos estirados, sin impulso", remo: "Rango y velocidad", curl: "Rango, codos quietos y sin impulso", hipthrust: "Bloqueo de cadera", zancada: "Profundidad", lagartija: "Rango, bloqueo y cuerpo en línea" }[id];
+}
+function setup(id) {
+  if (!EJ[id]) { location.hash = ""; return; }
+  st.ej = id; view.textContent = "";
+  const s = el("section", "sec");
+  s.appendChild(back("Coach de técnica"));
+  s.appendChild(el("h2", "vt", EJ[id].n));
+  const w = el("div", "warn"); w.appendChild(el("b", "", "Dónde poner el teléfono")); w.appendChild(el("span", "", EJ[id].vista)); w.appendChild(el("span", "", "Buena luz y sin otras personas en el cuadro."));
+  s.appendChild(w);
+  const q = el("div", "q"); const lb = el("label", "", "Tu estatura (cm)"); lb.htmlFor = "est"; q.appendChild(lb);
+  q.appendChild(el("span", "note", "Sirve para calcular la velocidad en metros por segundo."));
+  const inp = el("input", "inp"); inp.id = "est"; inp.type = "number"; inp.inputMode = "numeric"; inp.min = 120; inp.max = 220; inp.value = st.estatura;
+  inp.addEventListener("change", () => { const v = Number(inp.value); if (v >= 120 && v <= 220) { st.estatura = v; lsSet({ estatura: v }); } });
+  q.appendChild(inp); s.appendChild(q);
+  const vz = el("label", "ckline"); const cb = el("input"); cb.type = "checkbox"; cb.checked = st.voz; cb.addEventListener("change", () => { st.voz = cb.checked; lsSet({ voz: cb.checked }); });
+  vz.appendChild(cb); vz.appendChild(el("span", "", "Voz del coach en vivo (cuenta y corrige)")); s.appendChild(vz);
+  const go = el("button", "go", "Empezar con la cámara"); go.type = "button"; go.addEventListener("click", enVivo); s.appendChild(go);
+  const fl = el("input"); fl.type = "file"; fl.accept = "video/*"; fl.hidden = true; fl.addEventListener("change", () => { if (fl.files[0]) deVideo(fl.files[0]); fl.value = ""; });
+  const vb = el("button", "btn", "Analizar un video de tu galería"); vb.type = "button"; vb.addEventListener("click", () => fl.click());
+  s.appendChild(vb); s.appendChild(fl);
+  s.appendChild(el("p", "note", "La primera vez descarga el modelo (unos 25 MB) y se queda guardado. Con la cámara, la serie termina sola 10 segundos después de tu última repetición."));
+  view.appendChild(s);
+}
+function tile(num, lab) { const t = el("div", "stat"); t.appendChild(el("span", "num", num)); t.appendChild(el("span", "lab", lab)); return t; }
+function reporte() {
+  const L = st.last; if (!L) { location.hash = ""; return; }
+  const R = L.R, A = L.A, E = EJ[L.ej];
+  view.textContent = "";
+  const s = el("section", "sec");
+  s.appendChild(back(E.n, "ej=" + L.ej));
+  s.appendChild(el("p", "kicker", "Tu serie de " + E.n.toLowerCase()));
+  if (!R.reps) {
+    s.appendChild(el("h2", "vt", "No conté repeticiones"));
+    s.appendChild(el("p", "lead", "Revisa que se vea todo tu cuerpo de lado y que hagas el recorrido completo. " + E.vista));
+    view.appendChild(s); return;
+  }
+  s.appendChild(el("h2", "vt", R.reps + (R.reps === 1 ? " repetición" : " repeticiones")));
+  const tl = el("div", "stats");
+  tl.appendChild(tile(R.letra + " · " + R.prom, "calificación promedio"));
+  if (R.velMax) tl.appendChild(tile(R.velMax.toFixed(2) + " m/s", "tu rep más rápida (aprox.)"));
+  if (R.reps >= 3 && R.velMax) tl.appendChild(tile(R.perdida + " %", "pérdida de velocidad"));
+  tl.appendChild(tile(R.tCon.toFixed(1) + " s", "subida promedio"));
+  s.appendChild(tl);
+  if (R.reps >= 3 && R.velMax) s.appendChild(el("p", "note", R.perdida >= 30 ? "Perdiste mucha velocidad: la serie te llevó cerca del fallo. Para fuerza, corta antes." : R.perdida >= 15 ? "Pérdida moderada: buena serie para ganar músculo." : "Casi no perdiste velocidad: puedes subir peso o hacer más repeticiones."));
+  view.appendChild(s);
+  // velocidad por rep
+  const s2 = el("section", "sec");
+  s2.appendChild(el("h3", "h2", "Cada repetición"));
+  const vmax = Math.max(0.01, ...A.reps.map((r) => r.vel));
+  const chart = el("div", "vbars");
+  A.reps.forEach((r) => {
+    const c = el("div", "vb" + (r.score >= 90 ? " ok" : r.score >= 75 ? "" : " bad"));
+    const i = el("i"); i.style.height = Math.max(6, (r.vel || vmax * 0.3) / vmax * 100) + "%"; c.appendChild(i);
+    c.appendChild(el("span", "", String(r.n))); chart.appendChild(c);
+  });
+  s2.appendChild(chart);
+  s2.appendChild(el("p", "note", "Altura = velocidad de subida. Verde: técnica de 90 o más; rojo: menos de 75."));
+  const list = el("div", "days");
+  A.reps.forEach((r) => {
+    const d = el("div", "day");
+    d.appendChild(el("span", "ck" + (r.score >= 90 ? " ok" : ""), C.letra(r.score)));
+    const tx = el("span", "tx"); tx.appendChild(el("b", "", "Rep " + r.n + " · " + r.score + (r.fallas.length ? " · " + r.fallas.map((k) => F[k].t.toLowerCase()).join(", ") : "")));
+    const bits = [];
+    if (r.vel) bits.push(r.vel.toFixed(2) + " m/s");
+    bits.push("subida " + r.tCon.toFixed(1) + " s"); if (r.tEcc) bits.push("bajada " + r.tEcc.toFixed(1) + " s");
+    if (r.datos.profundidad != null) bits.push(r.datos.profundidad >= 0 ? "cadera " + r.datos.profundidad + " cm abajo de la rodilla" : "cadera " + -r.datos.profundidad + " cm arriba de la rodilla");
+    if (r.datos.codo != null) bits.push("codo " + r.datos.codo + "°");
+    if (r.desvCm && E.bar === "muneca") bits.push("barra se movió " + r.desvCm + " cm de lado");
+    tx.appendChild(el("span", "", bits.join(" · "))); d.appendChild(tx); list.appendChild(d);
+  });
+  s2.appendChild(list);
+  view.appendChild(s2);
+  // trayectoria
+  if (L.snap && (E.bar === "muneca" || L.ej === "sentadilla")) {
+    const s3 = el("section", "sec"); s3.appendChild(el("h3", "h2", E.bar === "muneca" ? "Trayectoria de la barra" : "Trayectoria de los hombros"));
+    const c = document.createElement("canvas"); c.className = "path"; c.width = L.snap.width; c.height = L.snap.height;
+    const g = c.getContext("2d"); g.globalAlpha = 0.55; g.drawImage(L.snap, 0, 0); g.globalAlpha = 1;
+    const fr = A.frames, cols = ["#c6ff00", "#ff5a00", "#ffffff"];
+    A.reps.forEach((r, k) => {
+      g.strokeStyle = cols[k % 3]; g.lineWidth = Math.max(2, c.width / 200); g.beginPath(); let first = true;
+      fr.forEach((f) => { if (f.t < r.t0 || f.t > r.t1) return; const x = f.barPt[0] / A.aspect * c.width, y = f.barPt[1] * c.height; if (first) { g.moveTo(x, y); first = false; } else g.lineTo(x, y); });
+      g.stroke();
+    });
+    s3.appendChild(c); s3.appendChild(el("p", "note", "Una línea por repetición. Entre más vertical y encimadas, más eficiente."));
+    view.appendChild(s3);
+  }
+  // qué mejorar
+  const s4 = el("section", "sec"); s4.appendChild(el("h3", "h2", "Qué mejorar"));
+  if (!R.fallas.length) s4.appendChild(el("p", "lead", "Técnica limpia en todas las repeticiones. Sigue así y sube poco a poco."));
+  R.fallas.slice(0, 3).forEach((f) => { const b = el("div", "blk"); b.appendChild(el("b", "", f.t + " (" + f.n + " de " + R.reps + ")")); b.appendChild(el("span", "note", f.tip)); s4.appendChild(b); });
+  const ia = el("div", "q"); s4.appendChild(ia);
+  const btnIA = el("button", "btn", "Pedir el reporte del coach con IA"); btnIA.type = "button";
+  btnIA.addEventListener("click", () => {
+    btnIA.disabled = true; btnIA.textContent = "El coach está revisando…";
+    const datos = { ej: E.n, resumen: R, reps: A.reps.map((r) => ({ n: r.n, score: r.score, vel: r.vel, tCon: r.tCon, tEcc: r.tEcc, fallas: r.fallas.map((k) => F[k].t), datos: r.datos })) };
+    (window.haCuenta && window.haCuenta.ready() ? window.haCuenta.fn("coach-vivo", { modo: "serie", datos: datos }) : Promise.reject({ code: "sin_sesion" })).then((r) => {
+      btnIA.remove(); (r.texto || "").split(/\n+/).forEach((p) => { if (p.trim()) ia.appendChild(el("p", "lead", p.trim())); });
+    }, (e) => {
+      btnIA.disabled = false; btnIA.textContent = "Pedir el reporte del coach con IA";
+      const msg = e && e.code === "sin_sesion" ? "Entra a tu cuenta para pedir el reporte con IA." : e && e.code === "sin_llave" ? "El coach con IA todavía no está activado: falta la llave en Supabase." : "No se pudo hacer el reporte ahora. Intenta en un rato.";
+      const old = ia.querySelector(".note"); if (old) old.remove(); ia.appendChild(el("p", "note bad", msg));
+    });
+  });
+  ia.appendChild(btnIA);
+  view.appendChild(s4);
+  // guardar y otra
+  const s5 = el("section", "sec");
+  const sv = el("button", "btn primary", "Guardar en mi historial"); sv.type = "button";
+  const msg = el("p", "note");
+  sv.addEventListener("click", () => {
+    if (!(window.haCuenta && window.haCuenta.ready())) { msg.className = "note bad"; msg.textContent = "Entra a tu cuenta desde Mi plan para guardar tu historial."; return; }
+    const id = Date.now().toString(36);
+    const doc = { fecha: L.fecha.slice(0, 10), ej: L.ej, reps: R.reps, prom: R.prom, letra: R.letra, perdida: R.perdida, velMax: R.velMax, tCon: R.tCon, fallas: R.fallas.map((f) => f.k),
+      det: A.reps.map((r) => ({ n: r.n, s: r.score, v: r.vel, c: r.tCon, f: r.fallas })) };
+    msg.className = "note"; msg.textContent = "Guardando…";
+    window.haCuenta.db.doc("data/users/me/plan/tecnica/" + id).set(doc).then(() => { msg.className = "note ok"; msg.textContent = "Guardado."; sv.disabled = true; }, () => { msg.className = "note bad"; msg.textContent = "No se pudo guardar. Revisa tu conexión."; });
+  });
+  s5.appendChild(sv); s5.appendChild(msg);
+  const ot = el("button", "go", "Otra serie"); ot.type = "button"; ot.addEventListener("click", () => { location.hash = "ej=" + L.ej; });
+  s5.appendChild(ot);
+  view.appendChild(s5);
+  window.scrollTo(0, 0);
+}
+function historial() {
+  if (!(window.haCuenta && window.haCuenta.ready())) return;
+  window.haCuenta.db.collection("data/users/me/plan/tecnica").get().then((q) => {
+    const xs = q.docs.map((d) => d.data()).filter(Boolean).sort((a, b) => (b.fecha > a.fecha ? 1 : -1)).slice(0, 12);
+    if (!xs.length || location.hash) return;
+    const s = el("section", "sec"); s.appendChild(el("h3", "h2", "Tus últimas series"));
+    const l = el("div", "days");
+    xs.forEach((x) => { const d = el("div", "day"); d.appendChild(el("span", "ck" + (x.prom >= 90 ? " ok" : ""), x.letra)); const tx = el("span", "tx"); tx.appendChild(el("b", "", (EJ[x.ej] ? EJ[x.ej].n : x.ej) + " · " + x.reps + " reps · " + x.prom)); tx.appendChild(el("span", "", x.fecha + (x.velMax ? " · " + x.velMax.toFixed(2) + " m/s" : "") + (x.perdida ? " · pérdida " + x.perdida + " %" : ""))); d.appendChild(tx); l.appendChild(d); });
+    s.appendChild(l); view.appendChild(s);
+  }, () => {});
+}
+
+$("c-x").addEventListener("click", () => { run = null; cerrarCam(); });
+$("c-end").addEventListener("click", terminar);
+$("c-flip").addEventListener("click", () => { st.facing = st.facing === "user" ? "environment" : "user"; if (run && run.stream) run.stream.getTracks().forEach((t) => t.stop()); enVivo(); });
+window.addEventListener("resize", () => { if (!$("cam").hidden) fitCanvas(); });
+
+function route() {
+  const h = location.hash.replace(/^#/, ""); let m;
+  if (h === "reporte") reporte();
+  else if ((m = /^ej=([a-z]+)$/.exec(h))) setup(m[1]);
+  else inicio();
+  window.scrollTo(0, 0);
+}
+const q = new URLSearchParams(location.search).get("ej");
+if (q && EJ[q] && !location.hash) history.replaceState(null, "", "#ej=" + q);
+window.addEventListener("hashchange", route);
+if (window.haCuenta && window.haCuenta.whenChecked) window.haCuenta.whenChecked().then(route, route); else route();
+window.HA_TEC = { st, terminar, deVideo, setup };
+</script>
+</body>
+</html>
