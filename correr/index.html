@@ -242,7 +242,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
 <script src="../js/supabase.js"></script>
 <script src="../js/carreras.js?v=1209b"></script>
 <script src="../js/ruta.js?v=1208g"></script>
-<script src="../js/cuenta.js?v=1209c" data-gate="off"></script>
+<script src="../js/cuenta.js?v=1217a" data-gate="off"></script>
 <script src="../js/lock.js?v=1210b"></script>
 <script>
 (function () {
@@ -524,7 +524,35 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
     var h = Math.sin(dla / 2) * Math.sin(dla / 2) + Math.cos(a.la * r) * Math.cos(b.la * r) * Math.sin(dlo / 2) * Math.sin(dlo / 2);
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
   }
+  /* The iPhone app (desarrollo/APP-IOS.md): its GPS keeps measuring with the phone locked and it shows the run
+     on the lock screen. NAT is the bridge; in a browser it is null and everything works as before. */
+  var NAT = (function () { try { return window.webkit.messageHandlers.ha || null; } catch (e) { return null; } })();
+  function nat(tipo, datos) { if (!NAT) return; try { NAT.postMessage({ tipo: tipo, datos: datos || {} }); } catch (e) {} }
+  var natT = 0;
+  window.HA_APP = window.HA_APP || {};
+  /* positions from the app: [lat, lng, acc, alt, altAcc, t]. After the phone was locked they arrive together,
+     each with its own time. The answer tells the app how far the page has counted. */
+  window.HA_APP.pos = function (list) {
+    if (gps.watch !== "app") return null;
+    for (var i = 0; i < list.length; i++) {
+      var q = list[i];
+      if (!(q[5] > natT)) continue;
+      natT = q[5];
+      onPos({ coords: { latitude: q[0], longitude: q[1], accuracy: q[2], altitude: q[3], altitudeAccuracy: q[4] }, timestamp: q[5] });
+    }
+    var on = !!st && !st.done;
+    if (on) { if (Date.now() - st.saved > 4000) save(); paint(); }
+    return { dist: on ? gps.dist : 0, ritmo: on ? paceNow() : 0 };
+  };
+  window.HA_APP.gps = function (ok) { if (!ok) { gps.state = "denied"; gps.watch = null; } paintGps(); };
   function gpsStart() {
+    if (NAT) {
+      if (gps.watch != null) return;
+      gps.watch = "app"; gps.state = "wait";
+      paintGps();
+      nat("gps.iniciar");
+      return;
+    }
     if (!navigator.geolocation) { gps.state = "none"; paintGps(); return; }
     if (gps.watch != null) return;
     gps.state = "wait";
@@ -536,7 +564,8 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
     }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
   }
   function gpsStop(keepState) {
-    if (gps.watch != null) { try { navigator.geolocation.clearWatch(gps.watch); } catch (e) {} }
+    if (gps.watch === "app") nat("gps.detener");
+    else if (gps.watch != null) { try { navigator.geolocation.clearWatch(gps.watch); } catch (e) {} }
     gps.watch = null;
     if (!keepState) gps.state = "off";
   }
@@ -547,7 +576,9 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
     if (!st || st.done || isPaused()) return;
     if (!(c.accuracy <= 35)) return;
     var cur = { la: c.latitude, lo: c.longitude, ts: p.timestamp || Date.now(), acc: c.accuracy };
-    if (!gps.last) { gps.last = cur; gps.pts.push([total(), gps.dist]); trkAdd(c, total(), !gps.trk.length); return; }
+    /* a point that arrives late (the app kept it while the phone was locked) belongs to the moment it was taken */
+    var lag = Math.max(0, (Date.now() - cur.ts) / 1000), T = lag > 2 ? Math.max(0, total() - lag) : total();
+    if (!gps.last) { gps.last = cur; gps.pts.push([T, gps.dist]); trkAdd(c, T, !gps.trk.length); return; }
     var d = hav(gps.last, cur), dt = (cur.ts - gps.last.ts) / 1000;
     if (!(dt > 0)) return;
     var gap = dt > 12;                                   // page was in the background, or signal was lost
@@ -559,7 +590,8 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
       return;
     }
     gps.rej = 0;
-    var T = total(), prev = gps.pts[gps.pts.length - 1] || [T, gps.dist];
+    var prev = gps.pts[gps.pts.length - 1] || [T, gps.dist];
+    if (T < prev[0]) T = prev[0];
     gps.dist += d;
     if (gap) gps.est += d;
     var kmBefore = gps.splits.length;
@@ -568,9 +600,9 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
       gps.splits.push(Math.round(tk - gps.splitT));
       gps.splitT = tk;
     }
-    if (gps.splits.length > kmBefore) { kmSay(gps.splits.length, gps.splits[gps.splits.length - 1]); lockCard(); }
+    if (gps.splits.length > kmBefore) { if (lag < 20) kmSay(gps.splits.length, gps.splits[gps.splits.length - 1]); lockCard(); }
     var cs = seg(), lm = st.marks[st.marks.length - 1];   // the 5 km test closes itself at 5 km by GPS
-    if (cs && cs.manual && cs.ph[0].auto && !st.mPaused && lm && gps.dist - lm.d >= cs.ph[0].auto) lap();
+    if (cs && cs.manual && cs.ph[0].auto && !st.mPaused && lm && gps.dist - lm.d >= cs.ph[0].auto) lap(lag > 2 ? lag : 0);
     gps.last = cur;
     gps.pts.push([T, gps.dist]);
     trkAdd(c, T, gap);
@@ -585,7 +617,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
   }
   function gpsText() {
     if (gps.state === "none") return ["Este navegador no tiene GPS", "bad"];
-    if (gps.state === "denied") return ["Ubicación bloqueada: permítela en los ajustes del navegador", "bad"];
+    if (gps.state === "denied") return [NAT ? "Ubicación bloqueada: permítela en Ajustes › Hard Aerobics › Ubicación" : "Ubicación bloqueada: permítela en los ajustes del navegador", "bad"];
     if (gps.state === "off") return ["Sin activar", ""];
     if (gps.state === "wait" || gps.acc == null) return ["Buscando señal…", ""];
     if (Date.now() - gps.fix > 12000) return ["Sin señal", "bad"];
@@ -705,14 +737,16 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
     st.mPaused = 0;
     mark(); save(); build();
   }
-  function lap() {
+  /* late: seconds ago that it really ended, when the 5 km closed by GPS while the phone was locked */
+  function lap(late) {
     var s = seg();
     if (!s || !s.manual) return;
-    var e = segPos(), m = st.marks[st.marks.length - 1];
+    late = typeof late === "number" && late > 0 ? late : 0;
+    var e = Math.max(0, segPos() - late), m = st.marks[st.marks.length - 1];
     st.laps.push({ t: Math.round(e), d: Math.round(gps.dist - (m ? m.d : gps.dist)) });
     st.acc += e; st.si++; st.pi = 0; st.mPaused = 0;
     if (!seg()) { finish(false); return; }
-    startSeg(0);
+    startSeg(late);
     mark(); save(); build();
   }
   function skip() {
@@ -755,6 +789,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
       var p = ph[m.g], nx = st.marks[i + 1];
       if (p && p.k === "fast" && !p.manual) rec.fast.push({ n: p.n, t: Math.round((nx ? nx.t : st.acc) - m.t), d: Math.round((nx ? nx.d : gps.dist) - m.d) });
     });
+    nat("carrera.fin", { distancia: rec.d, tiempo: T });
     var hist = lsGet(KEY + ".hist") || [];
     hist.unshift(rec);
     hist.forEach(function (h, i) { if (i >= 8) delete h.trk; });   // routes are heavy: the phone keeps the last 8, the account keeps all
@@ -834,9 +869,27 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
     HA_LOCK.set(ph.n + (ses ? " · " + ses.name : ""), sub, "Hard Aerobics", !isPaused());
     HA_LOCK.on({ play: resume, pause: pause, next: !s.manual && !s.free ? skip : null });
   }
+  /* what the app shows on the lock screen. plan: the phases that follow, each with the time it ends,
+     so the app can change phase by itself if this page is asleep */
+  function natState() {
+    if (!NAT || !st || st.done) return;
+    var s = seg(), all = allPhases(st.segs), ph = s.ph[s.manual || s.free ? 0 : st.pi], paused = isPaused(), ses = BY[st.ses], nx = all[ph.g + 1];
+    var d = { sesion: ses.name + (ses.run ? " · " + ses.big : ""), fase: ph.n, siguiente: nx && !s.free ? nx.n : "", transcurrido: total(), pausada: paused, distancia: gps.dist, terminaEn: null, plan: [] };
+    if (!s.manual && !s.free && !paused && st.clock) {
+      var end = Date.now() + Math.max(0, s.st[st.pi] + ph.s - st.clock.now()) * 1000;
+      d.terminaEn = Math.round(end);
+      for (var g = ph.g + 1; g < all.length; g++) {
+        if (all[g].manual) { d.plan.push({ n: all[g].n, fin: null }); break; }
+        end += all[g].s * 1000;
+        d.plan.push({ n: all[g].n, fin: Math.round(end) });
+      }
+    }
+    nat("carrera.estado", d);
+  }
   function build() {
     if (!st || st.done) { if (window.HA_LOCK) HA_LOCK.clear(); return; }
     lockCard();
+    natState();
     var s = seg(), plan = allPhases(st.segs), ph = s.ph[s.manual || s.free ? 0 : st.pi], next = plan[ph.g + 1], paused = isPaused(), ses = BY[st.ses];
     $("live").dataset.k = paused ? "pause" : ph.k;
     $("rname").textContent = ses.name + (ses.run ? " · " + ses.big : "");
@@ -855,7 +908,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
     }
     b.appendChild(confirmBtn("Terminar", function () { finish(true); }));
     phaseList($("rlist"), s.free ? [] : plan, ph.g);
-    $("rnote").textContent = st.mode === "track" && !s.free ? "Modo «Solo la guía»: el audio sigue aunque bloquees la pantalla, pero el GPS solo mide con esta página al frente." : "Deja esta página al frente y la pantalla encendida. Cambia de canción desde los audífonos o la barra de notificaciones para no salirte.";
+    $("rnote").textContent = NAT ? "Puedes bloquear el teléfono: el GPS sigue midiendo y la carrera se ve en la pantalla bloqueada." : st.mode === "track" && !s.free ? "Modo «Solo la guía»: el audio sigue aunque bloquees la pantalla, pero el GPS solo mide con esta página al frente." : "Deja esta página al frente y la pantalla encendida. Cambia de canción desde los audífonos o la barra de notificaciones para no salirte.";
     paint();
   }
   function paint() {

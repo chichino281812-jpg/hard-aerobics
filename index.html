@@ -932,7 +932,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
 <script src="js/carreras.js?v=1209b"></script>
 <script src="js/ruta.js?v=1208g"></script>
 <script src="js/supabase.js"></script>
-<script src="js/cuenta.js?v=1209c"></script>
+<script src="js/cuenta.js?v=1217a"></script>
 <script src="js/lock.js?v=1210b"></script>
 <script>
 /* Esta pantalla es el plan personal del dueño; cualquier otra cuenta entra a Mi plan. */
@@ -1543,7 +1543,24 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     r.addEventListener("click", function () { select(s.id); });
     return r;
   }
+  /* the iPhone app's «Hoy» widget: today and the next two weeks (desarrollo/APP-IOS.md) */
+  function natHoy() {
+    var h = null;
+    try { h = window.webkit.messageHandlers.ha; } catch (e) {}
+    if (!h || state.status !== "ok") return;
+    var by = {}, dias = [];
+    GRID.forEach(function (w) { w.slots.forEach(function (sl) { by[sl.fecha] = { sl: sl, w: w }; }); });
+    for (var i = 0; i < 14; i++) {
+      var f = addDays(HOY, i), x = by[f];
+      if (!x) { dias.push({ fecha: f, titulo: "Descanso", detalle: "Día libre", semana: "", tipo: "descanso", hecho: false }); continue; }
+      var sl = x.sl;
+      if (sl.off) dias.push({ fecha: f, titulo: "Descanso", detalle: sl.nota || "Día libre", semana: x.w.label, tipo: "descanso", hecho: false });
+      else dias.push({ fecha: f, titulo: sl.t.name, detalle: sesMeta(sl), semana: x.w.label, tipo: sl.t.type === "run" ? "carrera" : sl.t.type === "test" ? "prueba" : "fuerza", hecho: !!state.done[sl.id] });
+    }
+    try { h.postMessage({ tipo: "hoy", datos: { dias: dias } }); } catch (e) {}
+  }
   function renderHome() {
+    natHoy();
     var box = $("today"), ok = state.status === "ok";
     var wk = 0;
     GRID.forEach(function (w, i) { if (w.start <= HOY) wk = i; });

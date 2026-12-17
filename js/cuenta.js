@@ -11,6 +11,9 @@
   var GATE = !(me && me.getAttribute("data-gate") === "off");
   /* Google sign-in: the web client from the Google Cloud project "Hard Aerobics". Empty = button hidden. */
   var GOOGLE_CLIENT_ID = "1064322679022-treuuirtak02adhq20rar6oafev3v3vj.apps.googleusercontent.com";
+  /* Inside the iPhone app the page lives in a WKWebView, where Google does not allow its sign-in window.
+     There the button is hidden and people enter with their email (see desarrollo/APP-IOS.md). */
+  try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ha) GOOGLE_CLIENT_ID = ""; } catch (e) {}
   var APP_ROOT = (function () { try { return new URL("../", document.currentScript.src).href; } catch (e) { return location.origin + "/"; } })();
   var sb = window.supabase.createClient(SB_URL, SB_KEY, {
     /* lock: run auth steps directly. The browser lock Supabase uses by default can stay stuck on iPhone
