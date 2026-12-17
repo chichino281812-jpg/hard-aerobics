@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><video id="v" muted playsinline></video><pre id="o"></pre>
+<script type="module">
+import { FilesetResolver, PoseLandmarker } from "./vendor/mediapipe/vision_bundle.mjs";
+window.extract = async function (src, fps) {
+  const fs = await FilesetResolver.forVisionTasks("./vendor/mediapipe/wasm");
+  const pl = await PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: "./vendor/mediapipe/pose_landmarker_full.task", delegate: "CPU" }, runningMode: "VIDEO", numPoses: 1 });
+  const v = document.getElementById("v"); v.src = src;
+  await new Promise(r => v.onloadedmetadata = r);
+  const out = { w: v.videoWidth, h: v.videoHeight, dur: v.duration, fps, f: [] };
+  for (let t = 0; t < v.duration; t += 1 / fps) {
+    v.currentTime = t; await new Promise(r => v.onseeked = r);
+    const res = pl.detectForVideo(v, Math.round(t * 1000));
+    const lm = res.landmarks && res.landmarks[0];
+    out.f.push([Math.round(t * 1000), lm ? lm.map(p => [+p.x.toFixed(4), +p.y.toFixed(4), +(p.visibility || 0).toFixed(2)]) : null]);
+  }
+  return out;
+};
+window.extractFrames = async function (dir, n, fps, w, h) {
+  const fs = await FilesetResolver.forVisionTasks("./vendor/mediapipe/wasm");
+  const pl = await PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: "./vendor/mediapipe/pose_landmarker_full.task", delegate: "CPU" }, runningMode: "VIDEO", numPoses: 1 });
+  const out = { w, h, fps, f: [] };
+  for (let i = 1; i <= n; i++) {
+    const blob = await (await fetch(dir + "/" + String(i).padStart(4, "0") + ".jpg")).blob();
+    const bm = await createImageBitmap(blob);
+    const t = Math.round((i - 1) * 1000 / fps);
+    const res = pl.detectForVideo(bm, t); bm.close();
+    const lm = res.landmarks && res.landmarks[0];
+    out.f.push([t, lm ? lm.map(p => [+p.x.toFixed(4), +p.y.toFixed(4), +(p.visibility || 0).toFixed(2)]) : null]);
+  }
+  return out;
+};
+window.ready = true;
+</script>
