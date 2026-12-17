@@ -232,7 +232,7 @@
         ".ha-go:disabled{opacity:.5}" +
         ".ha-links{display:flex;flex-wrap:wrap;gap:4px 22px}" +
         ".ha-link{font:inherit;font-size:15px;font-weight:600;color:var(--ink,#0a0a0a);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px}" +
-        ".ha-google{display:flex;flex-direction:column;gap:14px;align-items:stretch}.ha-gbtn{min-height:44px;display:flex;justify-content:center}" +
+        ".ha-google{display:flex;flex-direction:column;gap:14px;align-items:stretch}.ha-google[hidden]{display:none}.ha-gbtn{min-height:44px;display:flex;justify-content:center}" +
         ".ha-or{display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--muted,#6b6963)}.ha-or::before,.ha-or::after{content:'';flex:1;height:1px;background:var(--line,#dddbd5)}" +
         ".ha-legal{font-size:13px!important;color:var(--muted,#6b6963)}.ha-legal a{color:inherit;text-underline-offset:3px}" +
         ".ha-msg{font-size:14.5px;line-height:1.45;color:var(--muted,#6b6963)}.ha-msg.bad{color:var(--bad,#b3261e);font-weight:600}.ha-msg.ok{color:var(--ink,#0a0a0a);font-weight:600}";

@@ -92,7 +92,7 @@ Fecha de esta guía: 17 de diciembre de 2026. Hasta aquí lo desarrolló Claude 
    - **Cloudflare guarda los 404 y las versiones viejas:** si pides una URL nueva antes de que GitHub Pages termine de publicar, queda guardada mal y hay que subir la versión otra vez.
    - Para saber si ya publicó, pide la página con un `?probe=<al azar>`.
    - Versiones actuales:
-     - `cuenta.js` 1217a.
+     - `cuenta.js` 1217b.
      - `lock.js`, `sesion.js`, `pose-coach.js` y `ha.css` 1210b.
      - `carreras.js` 1209b.
      - `biblioteca.js`, `programas.js`, `programa.js` y `plan-reglas.js` 1209a.
@@ -134,6 +134,7 @@ Fecha de esta guía: 17 de diciembre de 2026. Hasta aquí lo desarrolló Claude 
   - Fecha falsa (`p2test.fake_date`).
   - GPS simulado (`gpsfeed2.GEO`).
   - Cámara falsa con `--use-fake-device-for-media-stream --use-file-for-fake-video-capture=video.mjpeg` (`livetest.py`).
+- **App de iPhone:** cada cambio en `ios/` lo compila y lo abre en el simulador el flujo `.github/workflows/ios.yml`. El registro y una captura quedan en la rama `ci-ios`.
 - **Lógica de técnica sin navegador:** `node desarrollo/tecnica/t.js` con puntos extraídos por `extract.py`.
 - **Los scripts tienen rutas absolutas** del espacio de trabajo anterior (`/home/claude/...`): ajústalas a tu máquina.
 
