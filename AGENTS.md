@@ -92,7 +92,7 @@ Fecha de esta guía: 17 de diciembre de 2026. Hasta aquí lo desarrolló Claude 
    - **Cloudflare guarda los 404 y las versiones viejas:** si pides una URL nueva antes de que GitHub Pages termine de publicar, queda guardada mal y hay que subir la versión otra vez.
    - Para saber si ya publicó, pide la página con un `?probe=<al azar>`.
    - Versiones actuales:
-     - `cuenta.js` 1217b.
+     - `cuenta.js` 1217c.
      - `lock.js`, `sesion.js`, `pose-coach.js` y `ha.css` 1210b.
      - `carreras.js` 1209b.
      - `biblioteca.js`, `programas.js`, `programa.js` y `plan-reglas.js` 1209a.

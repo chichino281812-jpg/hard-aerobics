@@ -18,6 +18,9 @@ final class Modelo: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
     let web: WKWebView
     private let ubicacion = Ubicacion()
     private let carrera = Carrera()
+    private let audio = Audio()
+    private var estadoGoogle: String?
+    private var googlePendiente: String?
     private var observaFondo: NSKeyValueObservation?
 
     private var pendientes: [Punto] = []
@@ -58,6 +61,56 @@ final class Modelo: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
     })();
     """
 
+    /// El sonido de Web Audio pasa a la app (Audio.swift). La página sigue usando AudioContext como siempre:
+    /// aquí se le da un reloj que siempre corre y se desvía cada clip y cada tono hacia el puente.
+    /// Los elementos <audio> (pistas completas, música, meditaciones) no se tocan.
+    private static let guionAudio = """
+    (function () {
+      var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ha;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!h || !AC || !window.AudioBufferSourceNode || !window.OscillatorNode || window.__haAudio) return;
+      window.__haAudio = true;
+      function enviar(tipo, datos) { try { h.postMessage({ tipo: tipo, datos: datos }); } catch (e) {} }
+      function ahora() { return performance.now() / 1000; }
+      function b64(ab) { var u = new Uint8Array(ab), s = "", i; for (i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+      var base = window.BaseAudioContext ? BaseAudioContext.prototype : AC.prototype;
+      try {
+        Object.defineProperty(base, "currentTime", { configurable: true, get: ahora });
+        Object.defineProperty(base, "state", { configurable: true, get: function () { return "running"; } });
+      } catch (e) {}
+      AC.prototype.resume = function () { return Promise.resolve(); };
+      var ids = new WeakMap(), nb = 0, nk = 0;
+      var dec = base.decodeAudioData;
+      base.decodeAudioData = function (ab, ok, mal) {
+        var id = ++nb, copia = null;
+        try { copia = ab.slice(0); } catch (e) {}
+        return dec.call(this, ab, function (buf) {
+          try { if (copia) { ids.set(buf, id); enviar("audio.buf", { id: id, b64: b64(copia) }); copia = null; } } catch (e) {}
+          if (ok) ok(buf);
+        }, function (e) { if (mal) mal(e); });
+      };
+      var BS = AudioBufferSourceNode.prototype, bsStart = BS.start, bsStop = BS.stop;
+      BS.start = function (cuando) {
+        var id = this.buffer && ids.get(this.buffer);
+        if (!id) return bsStart.apply(this, arguments);
+        this.__k = ++nk;
+        enviar("audio.play", { id: id, en: Math.max(0, (cuando || 0) - ahora()), k: this.__k });
+      };
+      BS.stop = function () {
+        if (this.__k) { enviar("audio.stop", { k: this.__k }); this.__k = 0; return; }
+        try { return bsStop.apply(this, arguments); } catch (e) {}
+      };
+      var OS = OscillatorNode.prototype;
+      OS.start = function (cuando) { this.__t0 = cuando > 0 ? cuando : ahora(); };
+      OS.stop = function (cuando) {
+        if (this.__k) { enviar("audio.stop", { k: this.__k }); this.__k = 0; return; }
+        if (this.__t0 == null || !(cuando > this.__t0)) return;
+        this.__k = ++nk;
+        enviar("audio.tono", { f: this.frequency.value, en: Math.max(0, this.__t0 - ahora()), dur: cuando - this.__t0, k: this.__k });
+      };
+    })();
+    """
+
     override init() {
         let conf = WKWebViewConfiguration()
         conf.allowsInlineMediaPlayback = true
@@ -66,6 +119,7 @@ final class Modelo: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
         conf.applicationNameForUserAgent = "HardAerobicsApp/1.0"
         let contenido = WKUserContentController()
         contenido.addUserScript(WKUserScript(source: Self.guion, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        contenido.addUserScript(WKUserScript(source: Self.guionAudio, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         conf.userContentController = contenido
         web = WKWebView(frame: .zero, configuration: conf)
         super.init()
@@ -107,8 +161,38 @@ final class Modelo: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
 
     func abrir(_ url: URL) {
         guard url.scheme == "hardaerobics" else { return }
+        if url.host == "google" {
+            let partes = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            func valor(_ n: String) -> String { partes.first { $0.name == n }?.value ?? "" }
+            guard let esperado = estadoGoogle, !esperado.isEmpty, valor("e") == esperado else { return }
+            estadoGoogle = nil
+            let token = valor("t"), nonce = valor("n")
+            guard !token.isEmpty, !nonce.isEmpty,
+                  let json = try? JSONSerialization.data(withJSONObject: [token, nonce]),
+                  let lista = String(data: json, encoding: .utf8) else { return }
+            googlePendiente = lista
+            entregarGoogle()
+            return
+        }
         if url.host == "hoy", !carrera.activa, web.url?.path != "/" {
             web.load(URLRequest(url: Self.inicio))
+        }
+    }
+
+    /// Entrar con Google: Google no deja abrir su ventana dentro de un WKWebView, así que se abre Safari
+    /// en /entrar-app/. Esa página regresa a la app con hardaerobics://google y la credencial.
+    private func entrarConGoogle() {
+        let estado = UUID().uuidString.replacingOccurrences(of: "-", with: "")
+        estadoGoogle = estado
+        guard let url = URL(string: "https://hardaerobics.club/entrar-app/?e=" + estado) else { return }
+        UIApplication.shared.open(url)
+    }
+
+    /// Le pasa la credencial de Google a la página. Si la página aún no carga, se reintenta al terminar de cargar.
+    private func entregarGoogle() {
+        guard let lista = googlePendiente else { return }
+        web.evaluateJavaScript("(window.haCuenta&&haCuenta.google)?(haCuenta.google.apply(null,\(lista)),true):false") { [weak self] resultado, _ in
+            if (resultado as? Bool) == true { self?.googlePendiente = nil }
         }
     }
 
@@ -155,6 +239,20 @@ final class Modelo: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
             carrera.estadoWeb(datos)
         case "carrera.fin":
             carrera.terminar(distancia: Carrera.numero(datos["distancia"]), tiempo: Carrera.numero(datos["tiempo"]))
+        case "audio.buf":
+            if let id = Self.entero(datos["id"]), let b64 = datos["b64"] as? String { audio.guardar(id: id, b64: b64) }
+        case "audio.play":
+            if let id = Self.entero(datos["id"]), let k = Self.entero(datos["k"]) {
+                audio.tocar(id: id, en: Carrera.numero(datos["en"]) ?? 0, k: k)
+            }
+        case "audio.tono":
+            if let k = Self.entero(datos["k"]), let f = Carrera.numero(datos["f"]), let dur = Carrera.numero(datos["dur"]) {
+                audio.tono(frecuencia: f, duracion: dur, en: Carrera.numero(datos["en"]) ?? 0, k: k)
+            }
+        case "audio.stop":
+            if let k = Self.entero(datos["k"]) { audio.parar(k: k) }
+        case "google.entrar":
+            entrarConGoogle()
         case "pantalla":
             UIApplication.shared.isIdleTimerDisabled = (datos["despierta"] as? Bool) ?? false
         case "vibra":
@@ -162,6 +260,10 @@ final class Modelo: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
         default:
             break
         }
+    }
+
+    private static func entero(_ v: Any?) -> Int? {
+        (v as? NSNumber)?.intValue
     }
 
     // MARK: - GPS hacia la web
@@ -234,6 +336,7 @@ final class Modelo: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         UIApplication.shared.isIdleTimerDisabled = false
+        audio.limpiar()
         let ruta = webView.url?.path ?? "/"
         if !ruta.hasPrefix("/correr") {
             ubicacion.detener()
@@ -245,6 +348,7 @@ final class Modelo: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         error = nil
         entregar()
+        entregarGoogle()
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {

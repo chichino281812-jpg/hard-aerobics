@@ -932,7 +932,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
 <script src="js/carreras.js?v=1209b"></script>
 <script src="js/ruta.js?v=1208g"></script>
 <script src="js/supabase.js"></script>
-<script src="js/cuenta.js?v=1217b"></script>
+<script src="js/cuenta.js?v=1217c"></script>
 <script src="js/lock.js?v=1210b"></script>
 <script>
 /* Esta pantalla es el plan personal del dueño; cualquier otra cuenta entra a Mi plan. */
@@ -2735,7 +2735,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
         setSession("gym");
         mixStop();
         p = mixAt("cue-a", 0);
-        msg.textContent = "Debes oír el aviso ahora, con tu música sonando. ¿No oyes nada? Quita el modo silencio del iPhone y sube el volumen: en modo mezcla el silencio calla los avisos.";
+        msg.textContent = window.HA_NATIVO ? "Debes oír el aviso ahora, con tu música sonando. ¿No oyes nada? Sube el volumen." : "Debes oír el aviso ahora, con tu música sonando. ¿No oyes nada? Quita el modo silencio del iPhone y sube el volumen: en modo mezcla el silencio calla los avisos.";
         msg.hidden = false;
       } else {
         mixStop();

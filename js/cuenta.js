@@ -12,8 +12,9 @@
   /* Google sign-in: the web client from the Google Cloud project "Hard Aerobics". Empty = button hidden. */
   var GOOGLE_CLIENT_ID = "1064322679022-treuuirtak02adhq20rar6oafev3v3vj.apps.googleusercontent.com";
   /* Inside the iPhone app the page lives in a WKWebView, where Google does not allow its sign-in window.
-     There the button is hidden and people enter with their email (see desarrollo/APP-IOS.md). */
-  try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ha) GOOGLE_CLIENT_ID = ""; } catch (e) {}
+     There our own button asks the app to open Safari at /entrar-app/, and the app brings the credential
+     back through haCuenta.google (see desarrollo/APP-IOS.md). */
+  var NAT = (function () { try { return window.webkit.messageHandlers.ha || null; } catch (e) { return null; } })();
   var APP_ROOT = (function () { try { return new URL("../", document.currentScript.src).href; } catch (e) { return location.origin + "/"; } })();
   var sb = window.supabase.createClient(SB_URL, SB_KEY, {
     /* lock: run auth steps directly. The browser lock Supabase uses by default can stay stuck on iPhone
@@ -148,7 +149,9 @@
     db: db,
     /* calls a Supabase Edge Function with this person's session (Mi plan uses it for the AI plan) */
     fn: function (name, body) { return sb.functions.invoke(name, { body: body }).then(function (r) { if (r.error) { var e = r.error; return (e.context && e.context.json ? e.context.json() : Promise.reject(e)).then(function (j) { var x = new Error((j && j.error) || e.message); x.code = j && j.error; throw x; }, function () { throw e; }); } return r.data; }); },
-    salir: function () { return sb.auth.signOut().then(function () { location.reload(); }); }
+    salir: function () { return sb.auth.signOut().then(function () { location.reload(); }); },
+    /* the iPhone app calls this with the Google credential and the nonce that /entrar-app/ used */
+    google: function (token, nonce) { return googleEnter(token, nonce); }
   };
 
   var checkedP = sb.auth.getSession().then(function (r) {
@@ -183,6 +186,32 @@
     return gsiP;
   }
   function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return (b + 256).toString(16).slice(1); }).join(""); }
+  var gateSay = null;
+  function googleEnter(token, nonce) {
+    function say(t, k) { if (gateSay) gateSay(t, k); }
+    say("Entrando con Google…");
+    return sb.auth.signInWithIdToken({ provider: "google", token: token, nonce: nonce }).then(function (r) {
+      if (r.error) {
+        var m = String(r.error.message || "").toLowerCase();
+        say(m.indexOf("not enabled") >= 0 || m.indexOf("unsupported") >= 0 ? "La entrada con Google todavía no está activada. Por ahora entra con tu correo." : "No se pudo entrar con Google: " + (r.error.message || "inténtalo otra vez") + ".", "bad");
+        return false;
+      }
+      if (r.data && r.data.session) setSession(r.data.session);
+      hideGate();
+      if (GATE && !document.querySelector(".wrap")) location.reload();
+      return true;
+    }, function () { say("No se pudo entrar con Google. Revisa tu conexión e inténtalo otra vez.", "bad"); return false; });
+  }
+  function appGoogleButton(box, say) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "ha-gapp"; b.textContent = "Continuar con Google";
+    b.addEventListener("click", function () {
+      say("Se abre Safari para que elijas tu cuenta de Google. Al terminar vuelves aquí.");
+      try { NAT.postMessage({ tipo: "google.entrar", datos: {} }); } catch (e) { say("No se pudo abrir Google. Entra con tu correo.", "bad"); }
+    });
+    box.textContent = "";
+    box.appendChild(b);
+  }
   function googleButton(box, say) {
     var raw = "";
     function arm(id) {
@@ -233,6 +262,7 @@
         ".ha-links{display:flex;flex-wrap:wrap;gap:4px 22px}" +
         ".ha-link{font:inherit;font-size:15px;font-weight:600;color:var(--ink,#0a0a0a);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px}" +
         ".ha-google{display:flex;flex-direction:column;gap:14px;align-items:stretch}.ha-google[hidden]{display:none}.ha-gbtn{min-height:44px;display:flex;justify-content:center}" +
+        ".ha-gapp{font:inherit;font-size:16px;font-weight:600;width:100%;min-height:54px;border-radius:999px;border:1px solid var(--ink,#0a0a0a);background:var(--surface,#fff);color:var(--ink,#0a0a0a);cursor:pointer}" +
         ".ha-or{display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--muted,#6b6963)}.ha-or::before,.ha-or::after{content:'';flex:1;height:1px;background:var(--line,#dddbd5)}" +
         ".ha-legal{font-size:13px!important;color:var(--muted,#6b6963)}.ha-legal a{color:inherit;text-underline-offset:3px}" +
         ".ha-msg{font-size:14.5px;line-height:1.45;color:var(--muted,#6b6963)}.ha-msg.bad{color:var(--bad,#b3261e);font-weight:600}.ha-msg.ok{color:var(--ink,#0a0a0a);font-weight:600}";
@@ -264,7 +294,8 @@
     gbox.appendChild(gbtn);
     gbox.appendChild(el("div", "ha-or", "o con tu correo"));
     gbox.hidden = true;
-    if (GOOGLE_CLIENT_ID) googleButton(gbtn, say);
+    gateSay = say;
+    if (NAT) appGoogleButton(gbtn, say); else if (GOOGLE_CLIENT_ID) googleButton(gbtn, say);
     function paint() {
       gbox.hidden = mode === "new" || !GOOGLE_CLIENT_ID;
       lE.hidden = mode === "new";

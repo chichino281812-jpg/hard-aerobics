@@ -242,7 +242,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
 <script src="../js/supabase.js"></script>
 <script src="../js/carreras.js?v=1209b"></script>
 <script src="../js/ruta.js?v=1208g"></script>
-<script src="../js/cuenta.js?v=1217b" data-gate="off"></script>
+<script src="../js/cuenta.js?v=1217c" data-gate="off"></script>
 <script src="../js/lock.js?v=1210b"></script>
 <script>
 (function () {
@@ -1023,7 +1023,7 @@ textarea { width: 100%; min-height: 104px; border-radius: 14px; border: 0; backg
       ac();
       testClock = mode === "track" ? trackClock("prueba", 0, function () { $("thint").textContent = "El navegador no dejó reproducir el audio. Intenta otra vez."; stopTest(); }) : mixClock("prueba", 0);
       $("test").textContent = "Detener prueba";
-      $("thint").textContent = mode === "track" ? "Debes oír una voz ahora, y a los 20 segundos 3 pitidos y la voz otra vez. En este modo tu música se pausa." : "Debes oír una voz ahora, y a los 20 segundos 3 pitidos y la voz otra vez. Tu música debería seguir sonando; si se detuvo, usa «Solo la guía». ¿No oyes nada? Quita el modo silencio del iPhone y sube el volumen: en este modo el silencio calla la voz.";
+      $("thint").textContent = mode === "track" ? "Debes oír una voz ahora, y a los 20 segundos 3 pitidos y la voz otra vez. En este modo tu música se pausa." : "Debes oír una voz ahora, y a los 20 segundos 3 pitidos y la voz otra vez. Tu música debería seguir sonando; si se detuvo, usa «Solo la guía»." + (NAT ? " ¿No oyes nada? Sube el volumen." : " ¿No oyes nada? Quita el modo silencio del iPhone y sube el volumen: en este modo el silencio calla la voz.");
       setTimeout(function () { if (testClock) stopTest(); }, 28000);
     });
     $("gpsbtn").addEventListener("click", gpsStart);
