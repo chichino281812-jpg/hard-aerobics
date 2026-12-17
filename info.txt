@@ -1,0 +1,104 @@
+{
+  "BuildMachineOSBuild" => "24H241"
+  "CFBundleDevelopmentRegion" => "es"
+  "CFBundleDisplayName" => "Hard Aerobics"
+  "CFBundleExecutable" => "HardAerobics"
+  "CFBundleIcons" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+      ]
+      "CFBundleIconName" => "AppIcon"
+    }
+  }
+  "CFBundleIcons~ipad" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+        1 => "AppIcon76x76"
+      ]
+    }
+  }
+  "CFBundleIdentifier" => "club.hardaerobics.app"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "HardAerobics"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "1.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneSimulator"
+  ]
+  "CFBundleURLTypes" => [
+    0 => {
+      "CFBundleURLName" => "club.hardaerobics.app"
+      "CFBundleURLSchemes" => [
+        0 => "hardaerobics"
+      ]
+    }
+  ]
+  "CFBundleVersion" => "1"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "22F76"
+  "DTPlatformName" => "iphonesimulator"
+  "DTPlatformVersion" => "18.5"
+  "DTSDKBuild" => "22F76"
+  "DTSDKName" => "iphonesimulator18.5"
+  "DTXcode" => "1640"
+  "DTXcodeBuild" => "16F6"
+  "LSApplicationCategoryType" => "public.app-category.healthcare-fitness"
+  "LSRequiresIPhoneOS" => 1
+  "MinimumOSVersion" => "17.0"
+  "NSAccentColorName" => "AccentColor"
+  "NSCameraUsageDescription" => "Para revisar tu técnica con la cámara. El video se procesa en tu teléfono y no se sube."
+  "NSLocationWhenInUseUsageDescription" => "Para medir tu carrera con GPS, también con el teléfono bloqueado."
+  "NSSupportsLiveActivities" => 1
+  "UIBackgroundModes" => [
+    0 => "location"
+    1 => "audio"
+  ]
+  "UIDeviceFamily" => [
+    0 => 1
+  ]
+  "UILaunchScreen" => {
+    "UIColorName" => "Fondo"
+  }
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+  ]
+}
+{
+  "BuildMachineOSBuild" => "24H241"
+  "CFBundleDevelopmentRegion" => "es"
+  "CFBundleDisplayName" => "Hard Aerobics"
+  "CFBundleExecutable" => "HardAerobicsWidgets"
+  "CFBundleIdentifier" => "club.hardaerobics.app.widgets"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "HardAerobicsWidgets"
+  "CFBundlePackageType" => "XPC!"
+  "CFBundleShortVersionString" => "1.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneSimulator"
+  ]
+  "CFBundleVersion" => "1"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "22F76"
+  "DTPlatformName" => "iphonesimulator"
+  "DTPlatformVersion" => "18.5"
+  "DTSDKBuild" => "22F76"
+  "DTSDKName" => "iphonesimulator18.5"
+  "DTXcode" => "1640"
+  "DTXcodeBuild" => "16F6"
+  "MinimumOSVersion" => "17.0"
+  "NSExtension" => {
+    "NSExtensionPointIdentifier" => "com.apple.widgetkit-extension"
+  }
+  "UIDeviceFamily" => [
+    0 => 1
+  ]
+}
+Executable=/Users/runner/work/hard-aerobics/hard-aerobics/dd/Build/Products/Debug-iphonesimulator/HardAerobics.app/HardAerobics
+[Dict]
+    iPhone 16 Pro (30C6870E-AA68-44A7-B12E-03E531DF4DD1) (Shutdown) 
+club.hardaerobics.app: 5275
+5275	0	UIKitApplication:club.hardaerobics.app[eb48][rb-legacy]
+SIGUE ABIERTA
+sin reportes de cierre
