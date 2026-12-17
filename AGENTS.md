@@ -69,6 +69,7 @@ Fecha de esta guía: 17 de diciembre de 2026. Hasta aquí lo desarrolló Claude 
 | `img/`, `img/lib/` | Fotos de ejercicios en blanco y negro (de free-exercise-db, dominio público). |
 | `vendor/mediapipe/` | MediaPipe Tasks Vision auto-hospedado: bundle, wasm y modelo `pose_landmarker_full.task`. Licencia Apache 2.0. |
 | `ios/` | App de iPhone en Xcode: la web en un `WKWebView`, más widget «Hoy», Live Activity y GPS en segundo plano. Ver `desarrollo/APP-IOS.md`. |
+| `entrar-app/` | Página que la app abre en Safari para entrar con Google y volver a la app. |
 | `desarrollo/` | Scripts para generar datos y voz, fuente de las funciones y pruebas. No forman parte de la app. |
 
 ## Datos de cada persona (`public.docs`, path)
@@ -148,7 +149,7 @@ Fecha de esta guía: 17 de diciembre de 2026. Hasta aquí lo desarrolló Claude 
 ## Pendiente (para seguir)
 
 - El dueño pone las llaves `ANTHROPIC_API_KEY` y `ELEVENLABS_API_KEY`, o cambia el proveedor dentro de las funciones.
-- **App de iPhone (`ios/`)**: ya compila; falta la primera prueba en un iPhone real. Cómo instalarla, el contrato del puente y lo pendiente están en `desarrollo/APP-IOS.md`.
+- **App de iPhone (`ios/`)**: instalada en el iPhone del dueño; faltan las pruebas de uso real. Cómo instalarla, el contrato del puente y lo pendiente están en `desarrollo/APP-IOS.md`.
   - La web detecta la app con `window.webkit.messageHandlers.ha`. En el navegador todo sigue igual.
   - Prueba del puente sin iPhone: `desarrollo/pruebas/nattest.py`.
 - SMTP propio en Supabase para que otras personas se registren con correo.

@@ -2,7 +2,7 @@
 
 La app nativa ya existe: está en `ios/`. Carga `https://hardaerobics.club` en un `WKWebView` y suma lo que una página web no puede hacer. Todo lo que se cambie en la web aparece en la app sin volver a compilar.
 
-Estado al 17 de diciembre de 2026: el proyecto compila para el simulador (lo revisa el flujo `.github/workflows/ios.yml`). Falta la primera prueba en un iPhone real.
+Estado al 17 de diciembre de 2026: está instalada en el iPhone del dueño con su equipo personal de Apple (cuenta gratuita). Compila sin avisos y abre; faltan las pruebas de uso real (carrera bloqueada, widget, sonido y Google).
 
 ## Qué hace la app que la web no puede
 
@@ -11,6 +11,8 @@ Estado al 17 de diciembre de 2026: el proyecto compila para el simulador (lo rev
 | Widget «Hoy» en la pantalla bloqueada y en la de inicio | WidgetKit, con los días que manda la web |
 | La carrera en la pantalla bloqueada y en la Dynamic Island | Live Activity (ActivityKit) |
 | GPS con el teléfono bloqueado | `CLLocationManager` con ubicación en segundo plano |
+| Sonido en modo silencio, encima de la música y con el teléfono bloqueado | La app toca los clips y tonos de Web Audio (`Audio.swift`) |
+| Entrar con Google | Safari en `/entrar-app/` y regreso a la app con `hardaerobics://google` |
 | Pantalla encendida y vibración | La app presta `navigator.wakeLock` y `navigator.vibrate` a la web |
 
 ## Cómo instalarla en el iPhone (cuenta gratuita de Apple)
@@ -31,6 +33,7 @@ Si Xcode dice que el identificador ya está en uso, cambiar `club.hardaerobics.a
 | `HardAerobics/HardAerobicsApp.swift` | Entrada de la app, la pantalla con el `WKWebView` y la pantalla de error sin conexión. |
 | `HardAerobics/Modelo.swift` | El `WKWebView`, el puente `ha`, la navegación (lo ajeno se abre en Safari), permisos de cámara y diálogos. |
 | `HardAerobics/Ubicacion.swift` | GPS nativo. |
+| `HardAerobics/Audio.swift` | Toca los clips y tonos que la web manda por el puente. |
 | `HardAerobics/Carrera.swift` | Live Activity: estado, distancia mientras la web duerme y cambio de fase con el plan. |
 | `Compartido/Compartido.swift` | Lo que usan la app y los widgets: colores, formatos, `DiaHoy`, `CarreraAttributes` y el logo. |
 | `HardAerobicsWidgets/HoyWidget.swift` | Widget «Hoy»: small, medium, rectangular, inline y circular. |
@@ -63,6 +66,11 @@ La app también inyecta `window.HA_NATIVO = { version: "1.0", ios: true }` al em
 | `carrera.fin` | `{ distancia, tiempo }` | Cierra la Live Activity con el resumen; se queda 5 minutos. | `finish()`. |
 | `pantalla` | `{ despierta }` | `isIdleTimerDisabled`. | El guion inyectado, cuando la web usa `navigator.wakeLock`. |
 | `vibra` | `{}` | Vibra una vez. | El guion inyectado, cuando la web usa `navigator.vibrate`. |
+| `audio.buf` | `{ id, b64 }` | Guarda un clip (AAC o MP3 tal como se descargó). | El guion de audio, en cada `decodeAudioData`. |
+| `audio.play` | `{ id, en, k }` | Toca el clip `id` dentro de `en` segundos. `k` identifica esa reproducción. | El guion de audio, en `AudioBufferSourceNode.start`. |
+| `audio.tono` | `{ f, en, dur, k }` | Toca un tono triangular de `f` Hz y `dur` segundos. | El guion de audio, en `OscillatorNode.stop`. |
+| `audio.stop` | `{ k }` | Cancela o calla esa reproducción. | El guion de audio, en `stop()`. |
+| `google.entrar` | `{}` | Abre Safari en `/entrar-app/?e=<estado>`. | `js/cuenta.js`, botón «Continuar con Google» dentro de la app. |
 
 ### App → web (`evaluateJavaScript`)
 
@@ -71,6 +79,19 @@ La app también inyecta `window.HA_NATIVO = { version: "1.0", ios: true }` al em
   - Si la página no responde (dormida con el teléfono bloqueado, o recargando), la app guarda los puntos y los manda juntos después.
   - La página descarta los repetidos por su hora (`natT`), y a cada punto atrasado le da el momento en que se tomó, para que los parciales por km salgan bien.
 - `HA_APP.gps(false)`: el permiso de ubicación está negado.
+
+- `haCuenta.google(token, nonce)`: la credencial de Google que trajo `hardaerobics://google?e=&t=&n=`. La app solo la acepta si `e` es el estado que ella generó.
+
+### El sonido
+
+- En un `WKWebView`, Web Audio se calla con el interruptor de silencio y no puede sonar encima de otra app sin obedecerlo. Por eso la app lo toca ella.
+- La página no cambia. `Modelo.guionAudio` se inyecta al empezar cada página y:
+  - le da a `AudioContext` un reloj que siempre corre (`currentTime`) y el estado `running`;
+  - desvía al puente cada clip decodificado, cada `start` de un clip y cada tono de oscilador. El Web Audio real ya no suena.
+- `Audio.swift` usa la categoría `playback` con `mixWithOthers` y `duckOthers`: suena en silencio, baja la música mientras habla y la suelta al terminar.
+- Como la guía se programa completa por adelantado, la app tiene todos los avisos de la fase aunque la página se duerma. Los avisos por km sí dependen de que la página esté despierta.
+- Los elementos `<audio>` (modo «Solo la guía», música y meditaciones) siguen sonando por la web.
+- Prueba sin iPhone: `desarrollo/pruebas/audiotest.py`.
 
 ### Quién calcula qué
 
@@ -81,8 +102,9 @@ La app también inyecta `window.HA_NATIVO = { version: "1.0", ios: true }` al em
 ## Pendiente
 
 - **Primera prueba real:** entrar con la cuenta, cámara de `/tecnica/`, una carrera con el teléfono bloqueado, el widget y la Live Activity.
-- **Voz con el teléfono bloqueado.** La voz sale de la página. Si iOS duerme la página al bloquear, los avisos por km no suenan hasta volver. Si pasa, mover esos avisos a nativo con `AVAudioPlayer` y los mismos clips de `clips/`.
-- **Entrar con Google dentro de la app.** Google no permite su ventana de entrada en un `WKWebView`, así que dentro de la app el botón se oculta (`js/cuenta.js`) y se entra con correo y contraseña. Para ofrecerlo: `ASWebAuthenticationSession` y pasar la sesión a la página.
+- **Avisos por km con el teléfono bloqueado.** La guía de fases ya la toca la app. Los avisos por km los decide la página: si iOS la duerme al bloquear, no suenan hasta volver. Si pasa, calcularlos en nativo.
+- **Entrar con Google por Safari.** Funciona con el cliente web de Google que ya existe. La credencial vuelve por un esquema de URL propio; para la App Store conviene pasar a `ASWebAuthenticationSession` o a enlaces universales.
+- **Memoria.** El 17 de diciembre iOS cerró la app una vez por memoria mientras Xcode la depuraba. Recién abierta usa unos 16 MB. Falta ver en qué pantalla crece.
 - **Widget para las demás personas.** Hoy solo `index.html` (el plan del dueño) manda `hoy`. Falta mandarlo desde `/mi-plan/`.
 - **Ícono:** es `icon-512.png` ampliado a 1024. Mejor exportarlo a 1024 desde el original.
 - **App Store o TestFlight:** piden el Apple Developer Program (99 USD al año).
