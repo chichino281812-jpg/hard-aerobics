@@ -1,132 +1,88 @@
-# App nativa de iPhone para Hard Aerobics (plan para Xcode)
+# App de iPhone de Hard Aerobics
 
-Objetivo: instalar Hard Aerobics en el iPhone desde Xcode y sumar lo que una página web no puede hacer. Sin rehacer la app.
+La app nativa ya existe: está en `ios/`. Carga `https://hardaerobics.club` en un `WKWebView` y suma lo que una página web no puede hacer. Todo lo que se cambie en la web aparece en la app sin volver a compilar.
 
-## Qué falta hoy y por qué hace falta la app nativa
+Estado al 17 de diciembre de 2026: el proyecto compila para el simulador (lo revisa el flujo `.github/workflows/ios.yml`). Falta la primera prueba en un iPhone real.
 
-| Lo que pide el dueño | En la web | En la app nativa |
-|---|---|---|
-| Widget en la pantalla bloqueada | No se puede | WidgetKit: `accessoryRectangular`, `accessoryInline` y `accessoryCircular` |
-| Ver la carrera con el teléfono bloqueado | Solo la tarjeta de reproducción | Live Activity: pantalla bloqueada y Dynamic Island |
-| GPS con la pantalla bloqueada | Se detiene | `CLLocationManager` con `allowsBackgroundLocationUpdates` |
-| Voz con el teléfono bloqueado y encima de Spotify | Limitado | `AVAudioSession` en `.playback` con `.mixWithOthers` y `.duckOthers` |
+## Qué hace la app que la web no puede
 
-## Arquitectura recomendada: híbrida
+| Función | Cómo |
+|---|---|
+| Widget «Hoy» en la pantalla bloqueada y en la de inicio | WidgetKit, con los días que manda la web |
+| La carrera en la pantalla bloqueada y en la Dynamic Island | Live Activity (ActivityKit) |
+| GPS con el teléfono bloqueado | `CLLocationManager` con ubicación en segundo plano |
+| Pantalla encendida y vibración | La app presta `navigator.wakeLock` y `navigator.vibrate` a la web |
 
-La app nativa carga `https://hardaerobics.club` en un `WKWebView` y agrega piezas nativas. Todo lo que se cambie en la web aparece en la app sin volver a compilar.
+## Cómo instalarla en el iPhone (cuenta gratuita de Apple)
 
-**Targets:**
+1. Abrir `ios/HardAerobics.xcodeproj` en Xcode 16 o más nuevo.
+2. En el proyecto, pestaña **Signing & Capabilities**, elegir el **Team** (el Apple ID) en los dos targets: `HardAerobics` y `HardAerobicsWidgets`.
+3. Conectar el iPhone, elegirlo arriba como destino y dar ▶.
+4. La primera vez, en el iPhone: Ajustes › General › VPN y gestión de dispositivos › confiar en el desarrollador.
+5. Con cuenta gratuita la instalación dura 7 días: se vuelve a dar ▶ para renovarla. Los datos no se pierden.
 
-1. **HardAerobics** (app SwiftUI, iOS 17 o más):
-   - `ContentView` con `WKWebView` a pantalla completa, sin barras, respetando el área segura (la web ya maneja `env(safe-area-inset-*)`).
-   - `WKWebViewConfiguration`:
-     - `allowsInlineMediaPlayback = true`.
-     - `mediaTypesRequiringUserActionForPlayback = []`.
-     - `websiteDataStore = .default()`, para que la sesión de Supabase se guarde.
-   - `WKUIDelegate.webView(_:requestMediaCapturePermissionFor:...)` regresa `.grant` para la cámara de `/tecnica/`.
-   - Enlaces externos (YouTube, Google) se abren en Safari; todo lo de `hardaerobics.club` se queda en la app.
-   - Puente `WKScriptMessageHandler` llamado `ha` (contrato abajo).
-   - Ubicación nativa para la carrera (abajo).
-   - `ActivityKit` para la Live Activity.
-   - App Group `group.club.hardaerobics` para pasarle datos al widget.
-2. **HardAerobicsWidgets** (extensión WidgetKit):
-   - Widget «Hoy»: Pantalla de inicio (small y medium) y pantalla bloqueada (rectangular, inline y circular).
-   - Configuración de la Live Activity de la carrera.
+Si Xcode dice que el identificador ya está en uso, cambiar `club.hardaerobics.app` por otro (por ejemplo `club.hardaerobics.hugo`) en los dos targets: el del widget debe ser el de la app más `.widgets`. El App Group (`group.club.hardaerobics`) se cambia en los dos archivos `.entitlements` y en `Compartido/Compartido.swift`.
 
-**Info.plist:**
-- `NSCameraUsageDescription`: «Para revisar tu técnica: el video se procesa en tu teléfono y no se sube.»
-- `NSLocationWhenInUseUsageDescription` y `NSLocationAlwaysAndWhenInUseUsageDescription`: «Para medir tu carrera aunque bloquees el teléfono.»
-- `UIBackgroundModes`: `audio` y `location`.
-- `NSSupportsLiveActivities`: YES.
+## Estructura de `ios/`
 
-**Identificadores sugeridos:** `club.hardaerobics.app` y `club.hardaerobics.app.widgets`. El equipo de firma es el Apple ID del dueño:
-- Gratis: se reinstala cada 7 días.
-- Developer Program (99 USD al año): TestFlight y App Store.
+| Ruta | Qué es |
+|---|---|
+| `HardAerobics.xcodeproj` | Proyecto. Las carpetas están sincronizadas: un archivo nuevo dentro de una carpeta entra solo al target. |
+| `HardAerobics/HardAerobicsApp.swift` | Entrada de la app, la pantalla con el `WKWebView` y la pantalla de error sin conexión. |
+| `HardAerobics/Modelo.swift` | El `WKWebView`, el puente `ha`, la navegación (lo ajeno se abre en Safari), permisos de cámara y diálogos. |
+| `HardAerobics/Ubicacion.swift` | GPS nativo. |
+| `HardAerobics/Carrera.swift` | Live Activity: estado, distancia mientras la web duerme y cambio de fase con el plan. |
+| `Compartido/Compartido.swift` | Lo que usan la app y los widgets: colores, formatos, `DiaHoy`, `CarreraAttributes` y el logo. |
+| `HardAerobicsWidgets/HoyWidget.swift` | Widget «Hoy»: small, medium, rectangular, inline y circular. |
+| `HardAerobicsWidgets/CarreraLiveActivity.swift` | Vistas de la Live Activity. |
+| `Config/` | Los `Info.plist` parciales y los `.entitlements` (App Group). |
 
-## Contrato del puente web ↔ nativo
+Identificadores: `club.hardaerobics.app`, `club.hardaerobics.app.widgets` y App Group `group.club.hardaerobics`. iOS 17 o más, solo iPhone, solo vertical.
+
+## Contrato del puente web ↔ app
+
+La app registra un `WKScriptMessageHandler` llamado `ha` y solo atiende mensajes del marco principal de `hardaerobics.club`.
 
 ### Detección en la web
 
 ```js
-var NATIVO = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ha);
-function aNativo(tipo, datos) { if (NATIVO) window.webkit.messageHandlers.ha.postMessage({ tipo: tipo, datos: datos || {} }); }
+var NAT = (function () { try { return window.webkit.messageHandlers.ha || null; } catch (e) { return null; } })();
+function nat(tipo, datos) { if (NAT) NAT.postMessage({ tipo: tipo, datos: datos || {} }); }
 ```
 
-La app nativa también puede inyectar al cargar: `window.HA_NATIVO = { version: "1.0" }`.
+La app también inyecta `window.HA_NATIVO = { version: "1.0", ios: true }` al empezar cada página.
 
-### Mensajes web → nativo (`postMessage({tipo, datos})`)
+### Web → app (`postMessage({ tipo, datos })`)
 
-| tipo | datos | Qué hace la app |
-|---|---|---|
-| `hoy` | `{ fecha, titulo, detalle, fase, semana, proxima, hecho }` | Lo guarda en el App Group y recarga el widget (`WidgetCenter.shared.reloadAllTimelines()`). Lo manda `index.html` al pintar «Hoy». |
-| `gps.iniciar` | `{}` | Arranca `CLLocationManager`: `bestForNavigation`, `distanceFilter` 5 m, `activityType = .fitness`, segundo plano activo. |
-| `gps.detener` | `{}` | Lo detiene. |
-| `carrera.iniciar` | `{ sesion, fase, inicio, meta }` | Inicia la Live Activity. `inicio` en epoch ms; `meta` en metros o `null`. |
-| `carrera.fase` | `{ fase, siguiente, terminaEn }` | Actualiza la Live Activity. `terminaEn` es epoch ms del fin de la fase, o `null`. |
-| `carrera.pausa` / `carrera.seguir` | `{}` | Actualiza el estado. Si está en pausa, el reloj se congela. |
-| `carrera.fin` | `{ distancia, tiempo }` | Termina la Live Activity con el resumen (`dismissalPolicy: .after(5 min)`). |
-| `voz.modo` | `{ mezclar: true/false }` | Ajusta `AVAudioSession`: `.mixWithOthers` si mezcla, o si no reproducción normal. |
+| tipo | datos | Qué hace la app | Quién lo manda |
+|---|---|---|---|
+| `hoy` | `{ dias: [{ fecha, titulo, detalle, semana, tipo, hecho }] }` | Guarda los días en el App Group y recarga el widget. `fecha` es `aaaa-mm-dd`; `tipo` es `carrera`, `fuerza`, `prueba` o `descanso`. | `index.html`, `natHoy()` dentro de `renderHome()`: hoy y 13 días más. |
+| `gps.iniciar` | `{}` | Pide permiso si hace falta y arranca el GPS, también en segundo plano. | `correr/index.html`, `gpsStart()`. |
+| `gps.detener` | `{}` | Detiene el GPS y borra lo pendiente. | `gpsStop()`. |
+| `carrera.estado` | `{ sesion, fase, siguiente, transcurrido, pausada, distancia, terminaEn, plan }` | Inicia la Live Activity o la actualiza. `transcurrido` en segundos, `distancia` en metros, `terminaEn` en epoch ms o `null`. `plan` son las fases que siguen: `[{ n, fin }]`, con `fin` en epoch ms o `null` si la fase se cierra a mano. | `natState()` dentro de `build()`: al empezar, al cambiar de fase, al pausar y al seguir. |
+| `carrera.fin` | `{ distancia, tiempo }` | Cierra la Live Activity con el resumen; se queda 5 minutos. | `finish()`. |
+| `pantalla` | `{ despierta }` | `isIdleTimerDisabled`. | El guion inyectado, cuando la web usa `navigator.wakeLock`. |
+| `vibra` | `{}` | Vibra una vez. | El guion inyectado, cuando la web usa `navigator.vibrate`. |
 
-### Mensajes nativo → web (`evaluateJavaScript`)
+### App → web (`evaluateJavaScript`)
 
-- `window.HA_APP && HA_APP.pos([{lat, lng, acc, alt, t}])`: lista de posiciones en orden, con `t` en epoch ms.
-  - Con la app al frente se manda cada posición.
-  - En segundo plano se guardan, y al volver al frente se mandan todas de una vez.
-- `window.HA_APP && HA_APP.estado({ enFrente: true/false })`.
+- `HA_APP.pos([[lat, lng, acc, alt, altAcc, t], …])`: posiciones en orden, con `t` en epoch ms.
+  - Responde `{ dist, ritmo }`: los metros que la página lleva contados. Con esa respuesta la app borra lo entregado.
+  - Si la página no responde (dormida con el teléfono bloqueado, o recargando), la app guarda los puntos y los manda juntos después.
+  - La página descarta los repetidos por su hora (`natT`), y a cada punto atrasado le da el momento en que se tomó, para que los parciales por km salgan bien.
+- `HA_APP.gps(false)`: el permiso de ubicación está negado.
 
-### Cambios en la web (los hace quien siga el desarrollo)
+### Quién calcula qué
 
-**`correr/index.html`:**
-- Si `NATIVO`, en vez de `navigator.geolocation.watchPosition` manda `gps.iniciar` y define `HA_APP.pos`. Esta función convierte cada punto a `{ coords: { latitude, longitude, accuracy, altitude }, timestamp: t }` y llama a `onPos`.
-  - Hay que revisar que `onPos` use `timestamp` y no la hora actual, para que las posiciones guardadas en segundo plano se acomoden bien.
-- Mandar `carrera.iniciar`, `carrera.fase`, `carrera.pausa`, `carrera.seguir` y `carrera.fin` desde `build()`, `pause()`, `resume()` y `finish()`.
+- **La web es la fuente de verdad:** distancia, parciales, ruta y registro. La app no guarda carreras.
+- **La app completa lo que falta:** mientras la página no ha recibido puntos, la Live Activity muestra la distancia de la web más lo que la app midió después, con las mismas reglas (precisión de 35 m o mejor, ruido y saltos de más de 8.5 m/s).
+- **Fases:** si la página está dormida, la app cambia de fase sola con `plan`. Cuando la página despierta, su siguiente `carrera.estado` manda.
 
-**`index.html`:** mandar `hoy` cuando se pinta la pestaña Hoy. Datos: nombre de la sesión de hoy, fase y semana, y si ya está hecha.
+## Pendiente
 
-En el navegador normal todo sigue igual.
-
-## Live Activity de la carrera
-
-- `ActivityAttributes`:
-  - Fijos: `sesion` y `meta`.
-  - `ContentState`: `fase`, `siguiente`, `distancia` (m), `ritmo` (s/km del último km), `inicio` (Date), `terminaEn` (Date?) y `pausada`.
-- **Quién la actualiza:** la app nativa, en cada posición o cada km, aunque el JavaScript esté dormido, porque es la app nativa la que calcula la distancia:
-  - Fórmula de haversine.
-  - Ignora puntos con precisión peor que 25 m.
-  - Ignora saltos de más de 12 m/s.
-- **Vista en pantalla bloqueada:**
-  - Arriba, el logo con el eclipse naranja y el nombre de la sesión.
-  - En grande: distancia en km y tiempo corriendo `Text(timerInterval:)`.
-  - Abajo: fase actual, cuánto falta de la fase y ritmo del último km.
-- **Dynamic Island:**
-  - Compacta: km a la izquierda y tiempo a la derecha.
-  - Expandida: fase y ritmo.
-- **Colores de la marca:** negro `#0a0a0a`, naranja `#ff5a00` para la carrera y verde ácido `#c6ff00` para lo completado. Tipografía del sistema en peso semibold y ancho expandido, el equivalente a Archivo ancha.
-
-## Widget «Hoy»
-
-- Lee del App Group lo último que mandó la web con `hoy`.
-- **Pantalla bloqueada, rectangular:**
-  - Arriba: «Hoy · Semana 3».
-  - Nombre de la sesión en grande, por ejemplo «Pierna y potencia».
-  - Abajo: detalle corto, por ejemplo «Power clean · Sentadilla · Rumano».
-  - Si ya está hecha, una palomita.
-- **Pantalla bloqueada, inline:** «HA · Pierna y potencia».
-- **Pantalla bloqueada, circular:** el eclipse con el número del día de la semana.
-- **Pantalla de inicio:** lo mismo, con el logo y el fondo negro.
-- Al tocarlo abre la app en `/` con el deep link `hardaerobics://hoy`.
-- Si no hay datos, dice «Abre Hard Aerobics para ver tu día».
-
-## Orden sugerido para construirla
-
-1. App con `WKWebView` cargando la web. Entrar con la cuenta y comprobar que la sesión se guarda y que la cámara de `/tecnica/` funciona.
-2. Puente `ha`, y el mensaje `hoy` con el widget.
-3. GPS nativo en `/correr/`. Comprobar con una carrera real bloqueando el teléfono.
-4. Live Activity.
-5. Ícono de la app: `icon-512.png` del sitio, mejor en 1024 × 1024.
-
-## Notas
-
-- La web ya tiene la tarjeta de reproducción (`js/lock.js`). En la app sigue funcionando, pero la Live Activity es mejor.
-- Las voces y audios ya están en la web (`audio/`, `clips/`). La app no necesita copiarlos.
-- Si se quiere que la voz de los km suene con el teléfono bloqueado aunque el JavaScript esté dormido, se puede mover esa parte a nativo después: con `AVAudioPlayer` y los mismos clips de `clips/` (km01–km30, rm03–rm15, rs01–rs59 y coach/r-*).
+- **Primera prueba real:** entrar con la cuenta, cámara de `/tecnica/`, una carrera con el teléfono bloqueado, el widget y la Live Activity.
+- **Voz con el teléfono bloqueado.** La voz sale de la página. Si iOS duerme la página al bloquear, los avisos por km no suenan hasta volver. Si pasa, mover esos avisos a nativo con `AVAudioPlayer` y los mismos clips de `clips/`.
+- **Entrar con Google dentro de la app.** Google no permite su ventana de entrada en un `WKWebView`, así que dentro de la app el botón se oculta (`js/cuenta.js`) y se entra con correo y contraseña. Para ofrecerlo: `ASWebAuthenticationSession` y pasar la sesión a la página.
+- **Widget para las demás personas.** Hoy solo `index.html` (el plan del dueño) manda `hoy`. Falta mandarlo desde `/mi-plan/`.
+- **Ícono:** es `icon-512.png` ampliado a 1024. Mejor exportarlo a 1024 desde el original.
+- **App Store o TestFlight:** piden el Apple Developer Program (99 USD al año).

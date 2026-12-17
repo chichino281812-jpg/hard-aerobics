@@ -68,6 +68,7 @@ Fecha de esta guía: 17 de diciembre de 2026. Hasta aquí lo desarrolló Claude 
 | `audio/`, `clips/`, `clips/coach/` | Pistas y clips de voz. |
 | `img/`, `img/lib/` | Fotos de ejercicios en blanco y negro (de free-exercise-db, dominio público). |
 | `vendor/mediapipe/` | MediaPipe Tasks Vision auto-hospedado: bundle, wasm y modelo `pose_landmarker_full.task`. Licencia Apache 2.0. |
+| `ios/` | App de iPhone en Xcode: la web en un `WKWebView`, más widget «Hoy», Live Activity y GPS en segundo plano. Ver `desarrollo/APP-IOS.md`. |
 | `desarrollo/` | Scripts para generar datos y voz, fuente de las funciones y pruebas. No forman parte de la app. |
 
 ## Datos de cada persona (`public.docs`, path)
@@ -91,7 +92,7 @@ Fecha de esta guía: 17 de diciembre de 2026. Hasta aquí lo desarrolló Claude 
    - **Cloudflare guarda los 404 y las versiones viejas:** si pides una URL nueva antes de que GitHub Pages termine de publicar, queda guardada mal y hay que subir la versión otra vez.
    - Para saber si ya publicó, pide la página con un `?probe=<al azar>`.
    - Versiones actuales:
-     - `cuenta.js` 1209c.
+     - `cuenta.js` 1217a.
      - `lock.js`, `sesion.js`, `pose-coach.js` y `ha.css` 1210b.
      - `carreras.js` 1209b.
      - `biblioteca.js`, `programas.js`, `programa.js` y `plan-reglas.js` 1209a.
@@ -118,7 +119,7 @@ Fecha de esta guía: 17 de diciembre de 2026. Hasta aquí lo desarrolló Claude 
 7. **Audio en iPhone (web):**
    - Un elemento `<audio>` pausa Spotify. Web Audio (`AudioContext`) se mezcla con la música, pero no suena con la pantalla bloqueada ni en modo silencio.
    - El GPS de una página solo mide con la pantalla encendida.
-   - Por eso existe el plan de app nativa: ver `desarrollo/APP-IOS.md`.
+   - Por eso existe la app nativa: ver `desarrollo/APP-IOS.md`.
 8. **Voz nueva:**
    - Se graba con Cristina Campos y `eleven_v4`, con indicaciones `[warmly]`, `[confident]` o `[excited]` y `[long pause]` entre líneas.
    - Se corta por silencio (−45 dB, pausa mínima de 0.8 s) y se verifica cada clip con transcripción (whisper).
@@ -146,7 +147,9 @@ Fecha de esta guía: 17 de diciembre de 2026. Hasta aquí lo desarrolló Claude 
 ## Pendiente (para seguir)
 
 - El dueño pone las llaves `ANTHROPIC_API_KEY` y `ELEVENLABS_API_KEY`, o cambia el proveedor dentro de las funciones.
-- **App nativa de iPhone en Xcode** (WKWebView más widget de pantalla bloqueada, Live Activity y GPS con pantalla bloqueada): plan completo y contrato del puente en `desarrollo/APP-IOS.md`.
+- **App de iPhone (`ios/`)**: ya compila; falta la primera prueba en un iPhone real. Cómo instalarla, el contrato del puente y lo pendiente están en `desarrollo/APP-IOS.md`.
+  - La web detecta la app con `window.webkit.messageHandlers.ha`. En el navegador todo sigue igual.
+  - Prueba del puente sin iPhone: `desarrollo/pruebas/nattest.py`.
 - SMTP propio en Supabase para que otras personas se registren con correo.
 - Afinar los umbrales del coach de técnica con videos reales: sentadilla con barra, power clean y banca.
 - Música «Para dormir» (la generación falló).

@@ -8,25 +8,13 @@ En ChatGPT → Codex, conecta GitHub y elige el repositorio `chichino281812-jpg/
 
 ## 2. La app de iPhone con ChatGPT en Xcode
 
-1. Abre Xcode → File → New → Project → iOS → App.
-   - Nombre: «Hard Aerobics».
-   - Interface: SwiftUI.
-   - Organization Identifier: `club.hardaerobics`.
-   - Guárdalo en la carpeta `HARD AEROBICS/app-ios` de tu Mac.
-2. En Signing & Capabilities, elige tu Team (tu Apple ID).
-3. Abre el chat de ChatGPT en Xcode y pega esto, seguido de todo el texto de `desarrollo/APP-IOS.md`:
+La app ya está hecha: es el proyecto `ios/HardAerobics.xcodeproj` del repositorio. Los pasos para instalarla están en `desarrollo/APP-IOS.md`.
 
-> Quiero convertir mi web app Hard Aerobics (https://hardaerobics.club) en una app nativa de iPhone, siguiendo este plan. Hazlo por pasos y dime qué probar en mi iPhone después de cada uno:
-> 1) WKWebView a pantalla completa que carga https://hardaerobics.club, con sesión guardada, audio en línea, permiso de cámara para /tecnica/ y enlaces externos en Safari.
-> 2) Puente `ha` (WKScriptMessageHandler) y App Group `group.club.hardaerobics`.
-> 3) Extensión de widgets: widget «Hoy» para pantalla bloqueada y de inicio.
-> 4) GPS nativo en segundo plano con el contrato `gps.iniciar` / `HA_APP.pos`.
-> 5) Live Activity de la carrera.
-> Agrega los textos de permisos, los modos de fondo (audio y location) y NSSupportsLiveActivities al Info.plist. Aquí está el plan completo: [pega APP-IOS.md]
+Para seguirla con ChatGPT, abre ese proyecto en Xcode, abre el chat de ChatGPT y pega esto:
 
-4. Conecta tu iPhone, elígelo arriba y dale ▶ (Run). La primera vez, en el iPhone ve a Ajustes → General → VPN y gestión de dispositivos y confía en tu Apple ID. Activa también el Modo de desarrollador en Ajustes → Privacidad y seguridad.
+> Este proyecto es la app de iPhone de Hard Aerobics: carga https://hardaerobics.club en un WKWebView y agrega el widget «Hoy», la Live Activity de la carrera y el GPS en segundo plano. Lee `Modelo.swift`, `Carrera.swift`, `Ubicacion.swift` y `Compartido.swift`, y el contrato del puente web ↔ app que te pego abajo. No cambies los nombres de los mensajes del puente: la web ya los usa. Primero dime en 5 líneas qué entendiste; después te digo qué cambiar. [pega `desarrollo/APP-IOS.md`]
 
-**Los cambios del lado web** que pide el plan (el puente en `correr/index.html` y el mensaje `hoy` en `index.html`) se hacen en el repositorio con Codex (sección 1).
+**Los cambios del lado web** (el puente en `correr/index.html` y el mensaje `hoy` en `index.html`) ya están publicados. Si cambias el contrato, cámbialo en los dos lados y en `desarrollo/APP-IOS.md`.
 
 ## 3. Lo que no se migra solo
 

@@ -1,6 +1,7 @@
 name: App de iPhone
 
-# Compila la app de ios/ para el simulador, sin firmar, para saber que el proyecto abre y compila.
+# Compila la app de ios/ para el simulador y la abre ahí, para saber que el proyecto compila y arranca.
+# Deja el registro y una captura en la rama ci-ios.
 on:
   push:
     paths:
@@ -24,16 +25,31 @@ jobs:
           set -o pipefail
           xcodebuild -project HardAerobics.xcodeproj -scheme HardAerobics \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -configuration Debug CODE_SIGNING_ALLOWED=NO build 2>&1 | tee -a ../build.log | tail -n 3
+            -configuration Debug -derivedDataPath ../dd build 2>&1 | tee -a ../build.log | tail -n 3
+      - name: Abrir en el simulador
+        run: |
+          APP="dd/Build/Products/Debug-iphonesimulator/HardAerobics.app"
+          { plutil -p "$APP/Info.plist"; plutil -p "$APP/PlugIns/HardAerobicsWidgets.appex/Info.plist"; codesign -d --entitlements - "$APP" 2>&1 || true; } > info.txt
+          DEV=$(xcrun simctl list devices available | grep -m1 -E "iPhone 1[5-9]( Pro)? \(" | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl list devices available | grep -m1 -E "iPhone 1[5-9]( Pro)? \(" >> info.txt
+          xcrun simctl boot "$DEV"
+          xcrun simctl bootstatus "$DEV" -b > /dev/null
+          xcrun simctl install "$DEV" "$APP"
+          xcrun simctl launch "$DEV" club.hardaerobics.app >> info.txt 2>&1
+          sleep 30
+          xcrun simctl io "$DEV" screenshot pantalla.png
+          if xcrun simctl spawn "$DEV" launchctl list | grep -i "club.hardaerobics.app" >> info.txt; then echo "SIGUE ABIERTA" >> info.txt; else echo "SE CERRO" >> info.txt; fi
+          ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i hardaerobics >> info.txt || echo "sin reportes de cierre" >> info.txt
       - name: Guardar el registro
         if: always()
         run: |
           mkdir -p /tmp/registro
           { echo "commit $GITHUB_SHA"; head -n 3 build.log; echo "--- errores y avisos ---"; grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" build.log | sort -u | head -n 200; echo "--- final ---"; tail -n 60 build.log; } > /tmp/registro/ios-build.txt || true
+          cp info.txt pantalla.png /tmp/registro/ 2>/dev/null || true
           cd /tmp/registro
           git init -q -b ci-ios
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ios-build.txt
+          git add -A
           git commit -q -m "Registro de compilación"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-ios
