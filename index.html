@@ -929,7 +929,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   <button type="button" id="tstop">Cerrar</button>
 </div>
 
-<script src="js/carreras.js?v=1209b"></script>
+<script src="js/carreras.js?v=1228a"></script>
 <script src="js/ruta.js?v=1208g"></script>
 <script src="js/supabase.js"></script>
 <script src="js/cuenta.js?v=1217c"></script>
@@ -1080,9 +1080,10 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
         { id: "D", rest: LIGHT, items: [["lateral", ["3×15-20", "4×12-15", "4×12-15"]], ["hammer", ["3×10-12", "3×10-12", "3×8-10"]], ["carry", ["3×30-40", "3×30-40", "3×40"]]] }
       ] },
     /* semana de fiestas y cierre de fase: pruebas, la de 5 km y un cuerpo completo ligero */
+    { key: "pflun", wk: "martes", type: "run", name: "Carrera fácil", mk: "Fácil" },
     { key: "pfza", wk: "pruebas", type: "test", name: "Pruebas de fuerza y salto", mk: "Pruebas", dur: "60 a 75 min" },
     { key: "pfmar", wk: "jueves", type: "run", name: "Prueba de 5 km", mk: "5 km" },
-    { key: "pfmie", wk: "viernes", type: "lift", name: "Cuerpo completo ligero", mk: "Ligero", dur: "45 a 55 min", easy: true,
+    { key: "pfmie", wk: "viernes", type: "lift", name: "Cuerpo completo ligero (opcional)", mk: "Ligero", dur: "45 a 55 min", easy: true,
       blocks: [
         { id: "A", rest: HEAVY, items: [["front", "3×5"], ["incline", "3×8-10"]] },
         { id: "B", rest: LIGHT, items: [["dbrow", "3×10"], ["thrust", "3×10"]] },
@@ -1177,7 +1178,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     ["Última semana fuerte de la fase.", "Cierra con buenas series. El jueves, 5×800 m."],
     ["Descarga y pruebas.", "Lunes y miércoles ligeros; el jueves la prueba de 5 km y el viernes las de fuerza y salto."]
   ];
-  var FOCUS_FZ = ["Pruebas y semana mínima.", "Lunes, fuerza y salto; martes, los 5 km; miércoles, un cuerpo completo ligero. Jueves y viernes se descansa."];
+  var FOCUS_FZ = ["Pruebas y semana mínima.", "Lunes, carrera fácil de 35 min; martes, pruebas de fuerza y salto; miércoles, los 5 km; jueves, un cuerpo completo ligero, opcional. El viernes se descansa."];
 
   /* ph: phase id · wi: week within the phase · ci: week within its 4-week block (3 = descarga) · blk: block of the phase */
   var PHASES = [
@@ -1191,7 +1192,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     { id: "w2", ph: 1, label: "Semana 2", short: "S2", ci: 1, start: "2026-12-07", cells: P1 },
     { id: "w3", ph: 1, label: "Semana 3", short: "S3", ci: 2, start: "2026-12-14", cells: P1 },
     { id: "w4", ph: 1, label: "Semana 4", short: "S4", ci: 3, start: "2026-12-21", cells: ["lunes", "martes", "miercoles", "viernes", "navidad"] },
-    { id: "fz", ph: "fz", label: "Fiestas", short: "F", ci: 1, start: "2026-12-28", cells: ["pfza", "pfmar", "pfmie", "nochevieja", "anio"], focus: FOCUS_FZ }
+    { id: "fz", ph: "fz", label: "Fiestas", short: "F", ci: 1, start: "2026-12-28", cells: ["pflun", "pfza", "pfmar", "pfmie", "anio"], focus: FOCUS_FZ }
   ];
   for (var wn = 1; wn <= 12; wn++) {
     var ci2 = (wn - 1) % 4;

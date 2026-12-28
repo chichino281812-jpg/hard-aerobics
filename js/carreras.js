@@ -119,14 +119,19 @@
   }
 
   var LIST = [];
-  function add(id, f, w) {
-    var easy = /-mar$/.test(id) && !w.run.test;
+  function add(id, f, w, easy) {
+    easy = !w.run.test && (easy || /-mar$/.test(id));
     w.id = id; w.f = f;
     w.name = w.run.test ? "Prueba de 5 km" : easy ? "Carrera fácil" : "Carrera principal";
     w.mk = w.run.test ? "5 km" : easy ? "Fácil" : "Principal";
     LIST.push(w);
   }
-  add("fz-mar", "2026-12-29", testRun());
+  /* fiestas, como quedó el 28 dic: lunes carrera fácil, martes pruebas de fuerza y salto, miércoles los 5 km.
+     La carrera fácil usa las pistas de la semana 3 de la fase 1, que también era de 35 min. */
+  var fzLun = easyRun(35, "Vienes de vacaciones: suelto, solo para soltar las piernas.");
+  fzLun.run.trk = "w3-mar";
+  add("fz-lun", "2026-12-28", fzLun, true);
+  add("fz-mie", "2026-12-30", testRun());
   add("f2w1-mar", "2027-01-05", easyRun(35, "Primera carrera después de fiestas: sin prisa."));
   add("f2w1-jue", "2027-01-07", rectasRun(40, 6));
   add("f2w2-mar", "2027-01-12", easyRun(35, "Si las piernas vienen cargadas del lunes, está bien ir más lento."));
