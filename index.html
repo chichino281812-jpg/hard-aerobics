@@ -818,7 +818,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
         <thead><tr><th>Fase</th><th>Fechas</th><th>Qué busca</th><th>Gym</th><th>Comida</th></tr></thead>
         <tbody>
           <tr><td class="f">1. Reentrada</td><td class="w">30 nov a 24 dic<br>4 semanas</td><td>Retomar el ritmo, encontrar cargas y afinar técnica.</td><td>La descarga cae en la semana de Navidad: el cuerpo completo pasa al jueves 24.</td><td>2,800 kcal</td></tr>
-          <tr><td class="f">Fiestas</td><td class="w">28 dic a 1 ene<br>1 semana</td><td>No perder el hilo.</td><td>Pruebas de fuerza y salto, prueba de 5 km y un cuerpo completo ligero.</td><td>Sin contar</td></tr>
+          <tr><td class="f">Fiestas</td><td class="w">28 dic a 1 ene<br>1 semana</td><td>No perder el hilo.</td><td>Carrera fácil y las tres sesiones de fuerza. Las pruebas pasan al 11 y al 14 de enero.</td><td>Sin contar</td></tr>
           <tr><td class="f">2. Hipertrofia</td><td class="w">4 ene a 26 mar<br>12 semanas</td><td>Ganar masa muscular.</td><td>Más volumen en tres bloques de 4 semanas: los básicos van de 8 a 10 repeticiones, luego de 6 a 8 y al final de 5 a 6. Cierra con pruebas.</td><td>Excedente</td></tr>
           <tr><td class="f">3. Fuerza</td><td class="w">29 mar a 21 may<br>8 semanas</td><td>Mover más peso con la masa ganada.</td><td>De 3 a 6 repeticiones y descansos largos.</td><td>Mantenimiento</td></tr>
           <tr><td class="f">4. Potencia</td><td class="w">24 may a 18 jun<br>4 semanas</td><td>Explosividad tipo americano.</td><td>Más olímpicos, saltos y sprints cortos.</td><td>Mantenimiento</td></tr>
@@ -929,7 +929,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   <button type="button" id="tstop">Cerrar</button>
 </div>
 
-<script src="js/carreras.js?v=1228a"></script>
+<script src="js/carreras.js?v=1229a"></script>
 <script src="js/ruta.js?v=1208g"></script>
 <script src="js/supabase.js"></script>
 <script src="js/cuenta.js?v=1217c"></script>
@@ -1083,7 +1083,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     { key: "pflun", wk: "martes", type: "run", name: "Carrera fácil", mk: "Fácil" },
     { key: "pfza", wk: "pruebas", type: "test", name: "Pruebas de fuerza y salto", mk: "Pruebas", dur: "60 a 75 min" },
     { key: "pfmar", wk: "jueves", type: "run", name: "Prueba de 5 km", mk: "5 km" },
-    { key: "pfmie", wk: "viernes", type: "lift", name: "Cuerpo completo ligero (opcional)", mk: "Ligero", dur: "45 a 55 min", easy: true,
+    { key: "pfmie", wk: "viernes", type: "lift", name: "Cuerpo completo ligero", mk: "Ligero", dur: "45 a 55 min", easy: true,
       blocks: [
         { id: "A", rest: HEAVY, items: [["front", "3×5"], ["incline", "3×8-10"]] },
         { id: "B", rest: LIGHT, items: [["dbrow", "3×10"], ["thrust", "3×10"]] },
@@ -1166,7 +1166,7 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
   ];
   var FOCUS2 = [
     ["Arranca la hipertrofia.", "Más repeticiones que en la fase 1: la página te baja el peso para el nuevo rango. Busca 2 repeticiones en reserva y aprende con calma los ejercicios nuevos."],
-    ["Mismo peso, más repeticiones.", "Llega al tope del rango con 1 o 2 en reserva. Donde lo completes, la meta sube sola."],
+    ["Semana de pruebas.", "Lunes, pruebas de fuerza y salto en lugar de pierna. Jueves, la prueba de 5 km. Miércoles y viernes van normal: llega al tope del rango con 1 o 2 en reserva."],
     ["Semana fuerte del bloque.", "Accesorios con 1 repetición en reserva y técnica limpia en los básicos. El jueves toca pista."],
     ["Descarga.", "Mismos pesos de la semana 3, una serie menos y sin apretar. Martes y jueves, cortos."],
     ["Bloque 2: más peso.", "Los básicos bajan a 6 a 8 repeticiones y la página sube el peso. Los accesorios siguen en 8 a 12."],
@@ -1178,12 +1178,12 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     ["Última semana fuerte de la fase.", "Cierra con buenas series. El jueves, 5×800 m."],
     ["Descarga y pruebas.", "Lunes y miércoles ligeros; el jueves la prueba de 5 km y el viernes las de fuerza y salto."]
   ];
-  var FOCUS_FZ = ["Pruebas y semana mínima.", "Lunes, carrera fácil de 35 min; martes, pruebas de fuerza y salto; miércoles, los 5 km; jueves, un cuerpo completo ligero, opcional. El viernes se descansa."];
+  var FOCUS_FZ = ["Semana normal de cuatro días.", "Lunes, carrera fácil; martes, pierna y potencia; miércoles, torso; jueves, cuerpo completo. El viernes se descansa. Las pruebas pasan al 11 y al 14 de enero."];
 
   /* ph: phase id · wi: week within the phase · ci: week within its 4-week block (3 = descarga) · blk: block of the phase */
   var PHASES = [
     { id: 1, n: "Fase 1", name: "Reentrada", start: "2026-11-30", end: "2026-12-24", txt: "Fase 1, reentrada. Del 30 de noviembre al 24 de diciembre." },
-    { id: "fz", n: "Fiestas", name: "Pruebas", start: "2026-12-28", end: "2027-01-01", txt: "Semana de fiestas. Del 28 de diciembre al 1 de enero: pruebas y semana mínima." },
+    { id: "fz", n: "Fiestas", name: "Semana normal", start: "2026-12-28", end: "2027-01-01", txt: "Semana de fiestas. Del 28 de diciembre al 1 de enero: semana normal de cuatro días." },
     { id: 2, n: "Fase 2", name: "Hipertrofia", start: "2027-01-04", end: "2027-03-26", txt: "Fase 2, hipertrofia. Del 4 de enero al 26 de marzo." }
   ];
   var P1 = ["lunes", "martes", "miercoles", "jueves", "viernes"], P2 = ["p2lun", "p2mar", "p2mie", "p2jue", "p2vie"];
@@ -1192,12 +1192,12 @@ body[data-view="sesion"] .timer, body[data-view="libre"] .timer { bottom: 14px; 
     { id: "w2", ph: 1, label: "Semana 2", short: "S2", ci: 1, start: "2026-12-07", cells: P1 },
     { id: "w3", ph: 1, label: "Semana 3", short: "S3", ci: 2, start: "2026-12-14", cells: P1 },
     { id: "w4", ph: 1, label: "Semana 4", short: "S4", ci: 3, start: "2026-12-21", cells: ["lunes", "martes", "miercoles", "viernes", "navidad"] },
-    { id: "fz", ph: "fz", label: "Fiestas", short: "F", ci: 1, start: "2026-12-28", cells: ["pflun", "pfza", "pfmar", "pfmie", "anio"], focus: FOCUS_FZ }
+    { id: "fz", ph: "fz", label: "Fiestas", short: "F", ci: 1, start: "2026-12-28", cells: ["pflun", "lunes", "miercoles", "viernes", "anio"], focus: FOCUS_FZ }
   ];
   for (var wn = 1; wn <= 12; wn++) {
     var ci2 = (wn - 1) % 4;
     GRID.push({ id: "f2w" + wn, ph: 2, label: "Semana " + wn, short: "S" + wn, ci: ci2, blk: Math.floor((wn - 1) / 4),
-      start: addDays("2027-01-04", (wn - 1) * 7), cells: wn === 12 ? ["p2lun", "p2mar", "p2mie", "p2jue", "pfza"] : P2, focus: FOCUS2[wn - 1] });
+      start: addDays("2027-01-04", (wn - 1) * 7), cells: wn === 12 ? ["p2lun", "p2mar", "p2mie", "p2jue", "pfza"] : wn === 2 ? ["pfza", "p2mar", "p2mie", "pfmar", "p2vie"] : P2, focus: FOCUS2[wn - 1] });
   }
   GRID.forEach(function (w) {
     if (w.wi == null) w.wi = w.ph === 2 ? Number(w.id.slice(3)) - 1 : w.ph === 1 ? w.ci : 0;

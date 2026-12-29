@@ -95,7 +95,7 @@ Fecha de esta guía: 17 de diciembre de 2026. Hasta aquí lo desarrolló Claude 
    - Versiones actuales:
      - `cuenta.js` 1217c.
      - `lock.js`, `sesion.js`, `pose-coach.js` y `ha.css` 1210b.
-     - `carreras.js` 1228a.
+     - `carreras.js` 1229a.
      - `biblioteca.js`, `programas.js`, `programa.js` y `plan-reglas.js` 1209a.
      - `ruta.js` 1208g.
 2. **Rutas relativas** en todo el sitio: hay una dirección de respaldo en raw.githack.com.
